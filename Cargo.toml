@@ -1,16 +1,18 @@
 [workspace]
 resolver = "3"
+members = ["crates/m-parser"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
+rust-version = "1.89"
 authors = ["Peter Mwita <mparser@astermail.org>"]
-description = "M-Pesa statement parser."
+description = "Parser for Safaricom M-Pesa full PDF statements."
 license = "MIT"
 repository = "https://github.com/retepmwita/m-parser"
 readme = "README.md"
-keywords = ["mpesa", "safaricom", "statement", "mparser"]
-categories = ["command-line-utilities", "parsing", "finance"]
+keywords = ["mpesa", "safaricom", "statement", "pdf", "mparser"]
+categories = ["parsing", "finance"]
 
 [profile.release]
 lto = true
