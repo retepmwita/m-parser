@@ -1,0 +1,18 @@
+[workspace]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+authors = ["Peter Mwita <mparser@astermail.org>"]
+description = "M-Pesa statement parser."
+license = "MIT"
+repository = "https://github.com/retepmwita/m-parser"
+readme = "README.md"
+keywords = ["mpesa", "safaricom", "statement", "mparser"]
+categories = ["command-line-utilities", "parsing", "finance"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
