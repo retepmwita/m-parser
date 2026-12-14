@@ -5,6 +5,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-14
+
+### Changed
+
+- `m-parser-cli` now ships its own README, description and `rust-version` metadata instead of
+  reusing the library's.
+
 ## [0.3.0] - 2026-12-14
 
 ### Added
@@ -33,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   support.
 - Parallel page decoding and font `/ToUnicode` CMap extraction via `lopdf` and `rayon`.
 
-[Unreleased]: https://github.com/retepmwita/m-parser/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/retepmwita/m-parser/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/retepmwita/m-parser/releases/tag/v0.3.1
 [0.3.0]: https://github.com/retepmwita/m-parser/releases/tag/v0.3.0
 [0.2.0]: https://github.com/retepmwita/m-parser/releases/tag/v0.2.0

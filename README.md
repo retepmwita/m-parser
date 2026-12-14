@@ -103,26 +103,17 @@ CSV, Markdown and HTML exports are always available.
 
 ## Command-line tool
 
-The workspace also contains `m-parser-cli`, which parses, filters and exports a statement in one
-step. From a checkout of this repository:
+The [`m-parser-cli`](crates/m-parser-cli/README.md) crate parses, filters and exports a statement
+in one step:
 
 ```sh
-cargo install --path crates/m-parser-cli
+cargo install m-parser-cli
+m-parser-cli statement.pdf --after 2026-01-01 --paid-out 0 --format csv --output statement.csv
 ```
 
-```sh
-# CSV to a file
-m-parser-cli statement.pdf --format csv --output statement.csv
-
-# Markdown on stdout, using a password
-m-parser-cli statement.pdf 123456 --format markdown
-
-# Only rows completed from 2026-01-01 onwards that paid money in
-m-parser-cli statement.pdf --after 2026-01-01 --paid-out 0
-```
-
-Run `m-parser-cli --help` for the full filter list. The CLI enables both optional features, so
-every built-in format is available.
+It supports CSV, Markdown, HTML, JSON and XLSX output and every filter exposed by
+`TransactionFilter`. See [crates/m-parser-cli/README.md](crates/m-parser-cli/README.md) for the
+full option list and examples.
 
 ## Minimum Supported Rust Version (MSRV)
 
