@@ -184,15 +184,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cli"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "m-parser",
- "mimalloc",
-]
-
-[[package]]
 name = "const-oid"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -579,6 +570,15 @@ dependencies = [
  "serde_json",
  "thiserror",
  "zip",
+]
+
+[[package]]
+name = "m-parser-cli"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "m-parser",
+ "mimalloc",
 ]
 
 [[package]]
