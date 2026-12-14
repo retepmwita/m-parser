@@ -228,6 +228,28 @@ impl Summary {
 }
 
 #[cfg(test)]
+pub(crate) fn sample_summary() -> Summary {
+    let money = |amount: &str| Money::try_from(amount).expect("sample amount parses");
+    let row = |transaction_type, paid_in, paid_out| SummaryRow {
+        transaction_type,
+        paid_in,
+        paid_out,
+    };
+
+    Summary {
+        rows: vec![
+            row(TransactionType::PayBill, money("1,000.00"), Money::ZERO),
+            row(TransactionType::SendMoney, Money::ZERO, money("200.00")),
+            row(TransactionType::ReceivedMoney, money("300.00"), Money::ZERO),
+        ],
+        total: SummaryTotal {
+            paid_in: money("1,300.00"),
+            paid_out: money("200.00"),
+        },
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -264,15 +286,15 @@ mod tests {
     #[test]
     fn valid_transaction_type_parses() {
         assert!(matches!(
-            TransactionType::try_from("SEND MONEY"),
-            Ok(TransactionType::SendMoney)
+            TransactionType::from("SEND MONEY"),
+            TransactionType::SendMoney
         ));
     }
 
     #[test]
     fn unknown_transaction_type_is_preserved() {
         assert_eq!(
-            TransactionType::try_from("ABCDE").unwrap(),
+            TransactionType::from("ABCDE"),
             TransactionType::Other("ABCDE".to_owned())
         );
     }

@@ -3,7 +3,8 @@
 //! This crate reads encrypted or unencrypted M-Pesa PDF statements from any [`std::io::Read`]
 //! source into a [`Statement`] containing customer and statement metadata ([`Details`]), the
 //! transaction summary table ([`Summary`]) and all individual transaction rows
-//! ([`Transactions`]).
+//! ([`Transactions`]). Rows can be narrowed with [`TransactionFilter`] and rendered with the
+//! built-in exporters in [`export`].
 //!
 //! # Design
 //!
@@ -11,7 +12,16 @@
 //! pages are decoded and parsed in parallel using `rayon`. The first page's text chunks are
 //! retained after page parsing to extract customer details and the summary table.
 //!
+//! # Features
+//!
+//! CSV, Markdown and HTML exports are always available. The optional features add:
+//!
+//! - `json` — JSON export through `serde_json`.
+//! - `xlsx` — Excel workbook export through `rust_xlsxwriter`.
+//!
 //! # Examples
+//!
+//! Parse a statement:
 //!
 //! ```no_run
 //! use std::fs::File;
@@ -28,6 +38,23 @@
 //! # }
 //! ```
 //!
+//! Filter the transactions and export them as CSV:
+//!
+//! ```
+//! use m_parser::export::{Exporter, FileFormat};
+//! use m_parser::{Details, Summary, TransactionFilter, Transactions};
+//!
+//! # fn demo(details: Details, summary: Summary, transactions: Transactions)
+//! #     -> Result<Vec<u8>, m_parser::export::ExportError> {
+//! let filter = TransactionFilter {
+//!     details: Some("pay bill".to_owned()),
+//!     ..TransactionFilter::default()
+//! };
+//! let transactions = filter.run(&transactions);
+//! FileFormat::Csv.export(Some(details), Some(summary), Some(transactions))
+//! # }
+//! ```
+//!
 //! Key types exported at the crate root:
 //!
 //! - [`Statement`] — top-level parsed statement and entry point ([`Statement::new`])
@@ -35,8 +62,12 @@
 //! - [`Summary`], [`SummaryRow`], [`SummaryTotal`], [`TransactionType`] — summary totals table
 //! - [`Transaction`], [`Transactions`], [`TransactionStatus`], [`TransactionCompletionTime`] —
 //!   detailed transaction rows
+//! - [`TransactionFilter`] — predicate over transaction rows
 //! - [`Money`] — KES fixed-precision monetary amount
 //! - [`Error`] — error type returned when loading or parsing fails
+//!
+//! The [`export`] module provides [`export::FileFormat`] for the built-in formats and
+//! [`export::Exporter`] for custom ones.
 
 #![warn(missing_docs)]
 #![warn(rustdoc::broken_intra_doc_links)]
@@ -44,10 +75,13 @@
 #![forbid(unsafe_code)]
 
 mod errors;
+pub mod export;
+mod filter;
 mod money;
 mod statement;
 
 pub use errors::Error;
+pub use filter::TransactionFilter;
 pub use money::Money;
 pub use statement::{
     Details, RequestDate, Statement, StatementPeriod, Summary, SummaryRow, SummaryTotal,

@@ -14,7 +14,7 @@ use crate::{Money, errors::Error, statement::pdf::Chunk};
 const COMPLETION_TIME_STR: &str = "%Y-%m-%d %H:%M:%S";
 
 /// Column x-coordinate boundaries in PDF points for the 7 transaction columns:
-/// Receipt No., Completion Time, Details, Transaction Status, Paid In, Withdrawn, and Balance.
+/// Receipt No., Completion Time, Details, Transaction Status, Paid In, Paid Out, and Balance.
 const DEFAULT_COLS: [f32; 8] = [35.0, 106.0, 175.0, 280.0, 336.0, 421.0, 490.0, 565.0];
 
 /// Maximum vertical distance in PDF points from a row's receipt anchor to any wrapped line in
@@ -215,7 +215,7 @@ impl Transaction {
             details: collapse_whitespace(&details),
             status: transaction_status.trim().try_into()?,
             paid_in: paid_in.as_str().try_into()?,
-            // Statements print withdrawn amounts as negative values; normalize to non-negative.
+            // Statements print paid_out amounts as negative values; normalize to non-negative.
             paid_out: paid_out.abs(),
             balance: balance.as_str().try_into()?,
         })
@@ -265,6 +265,44 @@ fn owner_index(anchors: &[&Chunk], chunk: &Chunk) -> Option<usize> {
 /// Orders chunks top-to-bottom (`y` descending), breaking ties left-to-right (`x` ascending).
 fn reading_order(a: &Chunk, b: &Chunk) -> Ordering {
     b.y.total_cmp(&a.y).then_with(|| a.x.total_cmp(&b.x))
+}
+
+#[cfg(test)]
+pub(crate) fn sample_transactions() -> Transactions {
+    [
+        [
+            "AAAAAAAAAA",
+            "2026-01-01 10:00:00",
+            "Pay Bill",
+            "Completed",
+            "1,000.00",
+            "",
+            "5,000.00",
+        ],
+        [
+            "BBBBBBBBBB",
+            "2026-02-01 10:00:00",
+            "Send Money",
+            "Failed",
+            "",
+            "200.00",
+            "4,800.00",
+        ],
+        [
+            "CCCCCCCCCC",
+            "2026-03-01 10:00:00",
+            "Buy Goods",
+            "Completed",
+            "300.00",
+            "",
+            "5,100.00",
+        ],
+    ]
+    .into_iter()
+    .map(|cells| {
+        Transaction::from_cells(cells.map(str::to_owned)).expect("sample transaction parses")
+    })
+    .collect()
 }
 
 #[cfg(test)]

@@ -117,6 +117,14 @@ pub struct Details {
     statement_request_date: RequestDate,
 }
 
+const FIELD_LABELS: [&str; 5] = [
+    "Customer Name",
+    "Mobile Number",
+    "Email Address",
+    "Statement Period",
+    "Request Date",
+];
+
 impl Details {
     /// Extracts customer metadata, statement period and request date from the first page.
     ///
@@ -164,11 +172,11 @@ impl Details {
         };
 
         Ok(Self {
-            customer_name: field("Customer Name")?,
-            customer_mobile_number: field("Mobile Number")?,
-            customer_email_address: field("Email Address")?,
-            statement_period: field("Statement Period")?.as_str().try_into()?,
-            statement_request_date: field("Request Date")?.as_str().try_into()?,
+            customer_name: field(FIELD_LABELS[0])?,
+            customer_mobile_number: field(FIELD_LABELS[1])?,
+            customer_email_address: field(FIELD_LABELS[2])?,
+            statement_period: field(FIELD_LABELS[3])?.as_str().try_into()?,
+            statement_request_date: field(FIELD_LABELS[4])?.as_str().try_into()?,
         })
     }
 
@@ -195,6 +203,36 @@ impl Details {
     /// Returns the [`RequestDate`] when the statement was generated.
     pub fn statement_request_date(&self) -> &RequestDate {
         &self.statement_request_date
+    }
+
+    /// Returns the statement metadata as `(label, value)` pairs in display order.
+    ///
+    /// The values are already formatted for output: the period and request date use the same
+    /// `dd Mon YYYY` format as the statement. Exporters use this to write the metadata block.
+    pub fn fields(&self) -> impl Iterator<Item = (&'static str, String)> {
+        let values = [
+            self.customer_name.clone(),
+            self.customer_mobile_number.clone(),
+            self.customer_email_address.clone(),
+            self.statement_period.to_string(),
+            self.statement_request_date.to_string(),
+        ];
+        FIELD_LABELS.into_iter().zip(values)
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn sample_details() -> Details {
+    Details {
+        customer_name: "Jane Doe".to_owned(),
+        customer_mobile_number: "0712345678".to_owned(),
+        customer_email_address: "jane@example.com".to_owned(),
+        statement_period: "01 Jan 2026 - 31 Jan 2026"
+            .try_into()
+            .expect("sample statement period parses"),
+        statement_request_date: "01 Feb 2026"
+            .try_into()
+            .expect("sample request date parses"),
     }
 }
 

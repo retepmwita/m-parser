@@ -15,10 +15,20 @@ exclude = ["tests/statements/*.pdf", "tests/statements/*.password"]
 [package.metadata.docs.rs]
 all-features = true
 
+[features]
+default = []
+json = ["dep:serde_json"]
+xlsx = ["dep:rust_xlsxwriter"]
+
 [dependencies]
 jiff = { version = "1.1.1", features = ["serde"] }
 lopdf = "0.48.0"
 rayon = "1.12.0"
 rust_decimal = "1.43.0"
+rust_xlsxwriter = { version = "0.96", optional = true }
 serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0", optional = true }
 thiserror = "2.0.21"
+
+[dev-dependencies]
+zip = { version = "7.4", default-features = false, features = ["deflate"] }

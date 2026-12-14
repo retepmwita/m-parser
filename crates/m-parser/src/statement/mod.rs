@@ -194,3 +194,8 @@ impl Statement {
         &self.transactions
     }
 }
+
+#[cfg(test)]
+pub(crate) use {
+    details::sample_details, summary::sample_summary, transactions::sample_transactions,
+};
