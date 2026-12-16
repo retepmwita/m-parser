@@ -164,11 +164,12 @@ fn print_help(command_name: &str) {
             "  --after <time>           completed from (inclusive) YYYY-MM-DD [HH:MM:SS]\n",
             "  --details <text>         filter by details\n",
             "  --status <status>        filter by status (repeatable)\n",
-            "  --paid-in <amount>       filter by amount paid in\n",
-            "  --paid-out <amount>      filter by amount paid out\n",
-            "  --balance <amount>       filter by balance\n",
+            "  --paid-in <query>        filter by amount paid in\n",
+            "  --paid-out <query>       filter by amount paid out\n",
+            "  --balance <query>        filter by balance\n",
             "  <time> is YYYY-MM-DD or \"YYYY-MM-DD HH:MM:SS\"\n",
-            "  <amount> is absolute: --paid-out 60 and --paid-out -60 match alike\n",
+            "  <query> is N, =N, >N, >=N, <N, <=N or LO..HI (inclusive; commas and spaces allowed)\n",
+            "  paid-out amounts are non-negative: a query's bounds lose their sign\n",
             "  use --paid-out 0 to keep only paid-in rows\n\n",
             "POSITIONAL:\n",
             "  <statement.pdf>          M-PESA statement PDF\n",
@@ -183,9 +184,14 @@ fn print_help(command_name: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use m_parser::{AmountFilter, Money};
 
     fn parse(args: &[&str]) -> Result<Option<Args>> {
         Args::parse_from(OsStr::new("mparser-cli"), args.iter().map(OsString::from))
+    }
+
+    fn money(text: &str) -> Money {
+        Money::try_from(text).expect(text)
     }
 
     #[test]
@@ -200,6 +206,38 @@ mod tests {
     #[test]
     fn rejects_unknown_options() {
         assert!(parse(&["--wat", "statement.pdf"]).is_err());
+    }
+
+    #[test]
+    fn parses_amount_queries_in_filter_options() {
+        let args = parse(&[
+            "--paid-in",
+            ">=1,000",
+            "--paid-out",
+            "50..300",
+            "--balance",
+            "-500",
+            "statement.pdf",
+        ])
+        .unwrap()
+        .unwrap();
+        assert_eq!(
+            args.filters.paid_in,
+            Some(AmountFilter::AtLeast(money("1000")))
+        );
+        assert_eq!(
+            args.filters.paid_out,
+            Some(AmountFilter::Between(money("50"), money("300")))
+        );
+        assert_eq!(
+            args.filters.balance,
+            Some(AmountFilter::Equal(money("-500")))
+        );
+    }
+
+    #[test]
+    fn rejects_unfinished_amount_queries() {
+        assert!(parse(&["--paid-in", "500..", "statement.pdf"]).is_err());
     }
 
     #[test]

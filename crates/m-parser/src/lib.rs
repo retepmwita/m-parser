@@ -42,12 +42,13 @@
 //!
 //! ```
 //! use m_parser::export::{Exporter, FileFormat};
-//! use m_parser::{Details, Summary, TransactionFilter, Transactions};
+//! use m_parser::{AmountFilter, Details, Summary, TransactionFilter, Transactions};
 //!
 //! # fn demo(details: Details, summary: Summary, transactions: Transactions)
 //! #     -> Result<Vec<u8>, m_parser::export::ExportError> {
 //! let filter = TransactionFilter {
 //!     details: Some("pay bill".to_owned()),
+//!     paid_out: AmountFilter::parse(">=1,000"),
 //!     ..TransactionFilter::default()
 //! };
 //! let transactions = filter.run(&transactions);
@@ -63,6 +64,7 @@
 //! - [`Transaction`], [`Transactions`], [`TransactionStatus`], [`TransactionCompletionTime`] —
 //!   detailed transaction rows
 //! - [`TransactionFilter`] — predicate over transaction rows
+//! - [`AmountFilter`] — exact, comparison, or range predicate over [`Money`] amounts
 //! - [`Money`] — KES fixed-precision monetary amount
 //! - [`Error`] — error type returned when loading or parsing fails
 //!
@@ -81,7 +83,7 @@ mod money;
 mod statement;
 
 pub use errors::Error;
-pub use filter::TransactionFilter;
+pub use filter::{AmountFilter, TransactionFilter};
 pub use money::Money;
 pub use statement::{
     Details, RequestDate, Statement, StatementPeriod, Summary, SummaryRow, SummaryTotal,

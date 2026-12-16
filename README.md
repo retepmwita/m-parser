@@ -46,17 +46,19 @@ Pass `None` as the password when parsing an unencrypted statement PDF.
 ## Filtering
 
 `TransactionFilter` keeps the rows that satisfy every active criterion. Receipt numbers,
-statuses and details can be matched, completion times can be bounded, and amounts must match the
-corresponding column exactly.
+statuses and details can be matched, completion times can be bounded, and amounts can be filtered
+with `AmountFilter` queries (`N`, `=N`, `>N`, `>=N`, `<N`, `<=N`, or inclusive `LO..HI`, with
+spaces and commas ignored).
 
 ```rust
 use std::fs::File;
-use m_parser::{Statement, TransactionFilter};
+use m_parser::{AmountFilter, Statement, TransactionFilter};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let statement = Statement::new(File::open("MPESA_Statement.pdf")?, None)?;
     let filter = TransactionFilter {
         details: Some("pay bill".to_owned()),
+        paid_out: AmountFilter::parse(">=1,000"),
         ..TransactionFilter::default()
     };
 

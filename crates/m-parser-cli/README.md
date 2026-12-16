@@ -47,6 +47,9 @@ m-parser-cli statement.pdf --after 2026-01-01
 
 # Only rows that paid money in, as an Excel workbook
 m-parser-cli statement.pdf --paid-out 0 --format xlsx --output paid-in.xlsx
+
+# Transactions with paid-in amounts of at least 1,000
+m-parser-cli statement.pdf --paid-in ">=1,000"
 ```
 
 ## Formats
@@ -81,16 +84,18 @@ Filters are optional and active filters are combined.
 | `--after <time>`      | Keep rows completed at or after `<time>`                        |
 | `--details <text>`    | Keep rows whose details contain `<text>` (case-insensitive)     |
 | `--status <status>`   | Keep matching statuses (repeatable)                             |
-| `--paid-in <amount>`  | Keep rows with exactly this paid-in amount                      |
-| `--paid-out <amount>` | Keep rows with exactly this paid-out amount                     |
-| `--balance <amount>`  | Keep rows with exactly this balance                             |
+| `--paid-in <query>`   | Keep rows matching paid-in amount `<query>`                     |
+| `--paid-out <query>`  | Keep rows matching paid-out amount `<query>`                    |
+| `--balance <query>`   | Keep rows matching balance `<query>`                            |
 
 `<time>` is `YYYY-MM-DD` or `"YYYY-MM-DD HH:MM:SS"`. A date alone means midnight at the start of
 that day. Statuses are `Completed`, `Failed`, `Reversed`, `Pending` and `Cancelled`.
 
-Amounts are exact and may include thousands separators, for example `--paid-in 1,000.00`.
-Paid-out amounts are absolute, so `--paid-out 60` and `--paid-out -60` match the same rows.
-Use `--paid-out 0` to keep only rows that paid money in.
+`<query>` is `N`, `=N`, `>N`, `>=N`, `<N`, `<=N` or `LO..HI` (inclusive), and spaces and commas are
+ignored (for example `--paid-in ">=1,000"` or `--balance 100..500`). Paid-out amounts are
+non-negative, so a paid-out query's bounds lose their sign (`--paid-out 60` and `--paid-out -60`
+match the same rows, and range endpoints are ordered). Use `--paid-out 0` to keep only rows that
+paid money in.
 
 If no transaction matches, the transaction table is omitted and the statement details and summary
 are exported on their own.

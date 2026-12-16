@@ -13,7 +13,7 @@ pub enum Error {
     #[error(transparent)]
     Lopdf(#[from] lopdf::Error),
 
-    /// Failed to read or write a file
+    /// Failed to read or write a file.
     #[error(transparent)]
     Io(#[from] std::io::Error),
 
@@ -51,4 +51,9 @@ pub enum Error {
     /// A transaction status cell did not match any known M-Pesa status value.
     #[error("invalid transaction status: {0}")]
     InvalidTransactionStatus(String),
+
+    /// An [`AmountFilter`](crate::AmountFilter) query was not `N`, `=N`, `>N`, `>=N`, `<N`,
+    /// `<=N`, or `LO..HI`.
+    #[error("could not parse amount filter: {0}")]
+    AmountFilterParseError(String),
 }
