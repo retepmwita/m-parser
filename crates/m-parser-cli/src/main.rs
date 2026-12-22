@@ -1,3 +1,8 @@
+//! Command-line tool for filtering and exporting M-Pesa statements.
+//!
+//! The tool parses a statement PDF, applies the requested transaction filters, and writes the
+//! result to stdout or to the path given with `--output`.
+
 mod args;
 
 use std::{
@@ -91,6 +96,7 @@ fn write_bytes_to_stdout(bytes: &[u8]) -> io::Result<()> {
 
 fn write_bytes(writer: &mut impl Write, bytes: &[u8]) -> io::Result<()> {
     match writer.write_all(bytes) {
+        // A downstream pager or pipeline may close early.
         Err(error) if error.kind() == io::ErrorKind::BrokenPipe => Ok(()),
         result => result,
     }

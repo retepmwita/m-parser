@@ -1,3 +1,5 @@
+//! Command-line argument parsing for `m-parser-cli`.
+
 use std::{
     ffi::{OsStr, OsString},
     io::Write as _,
@@ -7,6 +9,7 @@ use std::{
 use anyhow::{Context, Result, bail};
 use m_parser::{TransactionCompletionTime, TransactionFilter, export::FileFormat};
 
+/// Parsed command-line configuration for one statement export.
 pub struct Args {
     pub format: FileFormat,
     pub output_path: Option<PathBuf>,
@@ -16,6 +19,11 @@ pub struct Args {
 }
 
 impl Args {
+    /// Parses the process arguments, returning `None` after printing help.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the command line is invalid; see [`Self::parse_from`].
     pub fn parse() -> Result<Option<Self>> {
         let mut args = std::env::args_os();
         let command_name = args
@@ -29,6 +37,11 @@ impl Args {
     /// Keeping this separate from [`Self::parse`] makes parsing testable and
     /// avoids the panic that [`std::env::args`] raises for non-UTF-8 paths on
     /// Unix. Non-UTF-8 path arguments remain usable through [`OsString`].
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for unknown options, missing or invalid option values, the wrong number
+    /// of positional arguments, or a password that is not valid UTF-8.
     pub fn parse_from<I>(command_name: &OsStr, args: I) -> Result<Option<Self>>
     where
         I: IntoIterator<Item = OsString>,
