@@ -18,12 +18,7 @@ export component ResultsScreen inherits Rectangle {
             background: Theme.card;
             vertical-stretch: 0;
             VerticalLayout {
-                HorizontalLayout {
-                    padding: 16px;
-                    padding-left: 20px;
-                    padding-right: 20px;
-                    spacing: 16px;
-                }
+                Rectangle { height: 32px; }
                 if !ResultsState.merged: HorizontalLayout {
                     padding-left: 20px;
                     alignment: start;
