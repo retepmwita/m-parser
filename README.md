@@ -133,7 +133,7 @@ It also builds to WebAssembly for the browser. See
 
 ## Minimum Supported Rust Version (MSRV)
 
-`m-parser` requires Rust **1.89** or newer (2024 edition).
+`m-parser` requires Rust **1.95** or newer (2024 edition).
 
 Increasing the MSRV is treated as a minor-version change (`0.x` releases) or documented in
 [CHANGELOG.md](CHANGELOG.md).

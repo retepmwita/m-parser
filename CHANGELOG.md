@@ -5,6 +5,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-22
+
+(`m-parser` `0.4.3`, `m-parser-cli` `0.4.1` and `m-parser-gui` `0.1.2`.)
+
+### Changed
+
+- Bump the minimum supported Rust version to 1.95, required by Slint 1.19.1.
+
 ## [0.4.2] - 2026-12-22
 
 (`m-parser` `0.4.2` and `m-parser-gui` `0.1.1`.)
@@ -89,7 +97,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   support.
 - Parallel page decoding and font `/ToUnicode` CMap extraction via `lopdf` and `rayon`.
 
-[Unreleased]: https://github.com/retepmwita/m-parser/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/retepmwita/m-parser/compare/v0.4.3...HEAD
+[0.4.3]: https://github.com/retepmwita/m-parser/releases/tag/v0.4.3
 [0.4.2]: https://github.com/retepmwita/m-parser/releases/tag/v0.4.2
 [0.4.1]: https://github.com/retepmwita/m-parser/releases/tag/v0.4.1
 [0.4.0]: https://github.com/retepmwita/m-parser/releases/tag/v0.4.0

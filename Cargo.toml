@@ -3,9 +3,9 @@ resolver = "3"
 members = ["crates/m-parser-cli", "crates/m-parser", "crates/m-parser-gui"]
 
 [workspace.package]
-version = "0.4.2"
+version = "0.4.3"
 edition = "2024"
-rust-version = "1.89"
+rust-version = "1.95"
 authors = ["Peter Mwita <mparser@astermail.org>"]
 description = "Parser for Safaricom M-Pesa full PDF statements."
 license = "MIT"
