@@ -1,7 +1,7 @@
 // Data and actions shared with the host application. Preview sample values are replaced by the
 // Rust host at runtime.
 export global AppInfo {
-    in property <string> version: "0.1.1";
+    in property <string> version: "0.1.3";
 }
 
 export struct PickedFile { name: string, size: string, password: string }
@@ -15,6 +15,8 @@ export struct DateFilter { set: bool, year: int, month: int, day: int }
 export struct Filters {
     receipt: string, details: string, status: string,
     paid-in: string, paid-out: string, balance: string,
+    // Empty shows every category.
+    category: string,
 }
 export enum SortDirection { none, ascending, descending }
 
@@ -76,6 +78,7 @@ export global TransactionsData {
     in property <string> total-paid-out: "7,970.00";
     in property <string> count-label: "4 transactions";
     in property <bool> filtering: false;
+    in property <[string]> categories: ["Received", "Sent", "Tills", "Paybills"];
     in property <DateFilter> earliest: { set: true, year: 2026, month: 1, day: 3 };
     in property <DateFilter> latest: { set: true, year: 2026, month: 1, day: 20 };
     in-out property <Filters> filters;

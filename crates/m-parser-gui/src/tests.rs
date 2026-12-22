@@ -163,3 +163,25 @@ fn export_payload_omits_details_and_summary_when_filtered_or_merged() {
     assert!(details.is_none());
     assert!(summary.is_none());
 }
+
+#[test]
+fn classifies_details_into_predefined_categories() {
+    use crate::category::Category;
+
+    for (details, expected) in [
+        ("Pay Bill to KPLC PREPAID", Category::Paybill),
+        ("Pay Bill Charge", Category::Charges),
+        ("Merchant Payment to CORNER SHOP", Category::Till),
+        ("Customer Withdrawal At Agent Till 1234", Category::Withdraw),
+        (
+            "OD Loan Repayment to M-PESA Overdraw",
+            Category::FulizaRepaid,
+        ),
+        ("OverDraft of Credit Party", Category::Fuliza),
+        ("Customer Transfer to\nMARY A.", Category::Send),
+        ("Funds received from JOHN DOE", Category::Received),
+        ("Something else", Category::Other),
+    ] {
+        assert_eq!(Category::from_details(details), expected, "{details:?}");
+    }
+}

@@ -13,6 +13,7 @@ use std::sync::Arc;
 
 use m_parser::{Details, Money, Summary, Transaction as ParsedTransaction};
 
+use crate::category::Category;
 use crate::transactions::{default_filters, empty_date, status_tone};
 use crate::{DateFilter, Filters, SortDirection, Transaction};
 
@@ -39,6 +40,7 @@ pub(super) struct HostTransaction {
     pub(super) details: String,
     pub(super) status: String,
     pub(super) tone: &'static str,
+    pub(super) category: Category,
     pub(super) paid_in: Money,
     pub(super) paid_out: Money,
     pub(super) balance: Money,
@@ -55,6 +57,7 @@ impl HostTransaction {
             details: tx.details().to_owned(),
             status,
             tone,
+            category: Category::from_details(tx.details()),
             paid_in: tx.paid_in().clone(),
             paid_out: tx.paid_out().clone(),
             balance: tx.balance().clone(),

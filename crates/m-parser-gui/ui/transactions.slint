@@ -127,6 +127,36 @@ export component TransactionsView inherits Rectangle {
                 VerticalLayout { alignment: center; Badge { text: TransactionsData.count-label; } }
             }
             Divider { }
+            // Predefined filters; scrolls sideways in narrow windows.
+            Flickable {
+                height: 44px;
+                content-width: max(self.width, chips.preferred-width);
+                chips := HorizontalLayout {
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    padding-top: 8px;
+                    padding-bottom: 8px;
+                    spacing: 6px;
+                    alignment: start;
+                    Button {
+                        variant: TransactionsData.filters.category == "" ? "default" : "outline";
+                        text: "All";
+                        clicked => {
+                            TransactionsData.filters.category = "";
+                            root.set-filters();
+                        }
+                    }
+                    for category in TransactionsData.categories: Button {
+                        variant: TransactionsData.filters.category == category ? "default" : "outline";
+                        text: category;
+                        clicked => {
+                            TransactionsData.filters.category = category;
+                            root.set-filters();
+                        }
+                    }
+                }
+            }
+            Divider { }
             Rectangle {
                 height: 40px;
                 background: Theme.muted;

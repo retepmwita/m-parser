@@ -20,6 +20,7 @@ slint::include_modules!();
 
 mod app;
 mod callbacks;
+mod category;
 mod export;
 mod model;
 mod parsing;

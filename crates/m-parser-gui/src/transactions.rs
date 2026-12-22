@@ -6,8 +6,9 @@
 use std::cmp::Ordering;
 
 use m_parser::{AmountFilter, Money};
-use slint::{ComponentHandle, ModelRc, VecModel};
+use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
+use crate::category::Category;
 use crate::model::AppState;
 use crate::{DateFilter, Filters, MainWindow, SortDirection, Transaction, TransactionsData};
 
@@ -16,6 +17,7 @@ pub(super) fn matching_indices(current: &AppState) -> (bool, Vec<usize>) {
     let receipt = filters.receipt.as_str().trim().to_lowercase();
     let details = filters.details.as_str().trim().to_lowercase();
     let status = filters.status.as_str().trim().to_lowercase();
+    let category = filters.category.as_str();
     let paid_in_filter = AmountFilter::parse(filters.paid_in.as_str());
     let paid_out_filter = AmountFilter::parse(filters.paid_out.as_str()).map(AmountFilter::abs);
     let balance_filter = AmountFilter::parse(filters.balance.as_str());
@@ -25,6 +27,7 @@ pub(super) fn matching_indices(current: &AppState) -> (bool, Vec<usize>) {
     let filtering = !receipt.is_empty()
         || !details.is_empty()
         || !status.is_empty()
+        || !category.is_empty()
         || !filters.paid_in.as_str().trim().is_empty()
         || !filters.paid_out.as_str().trim().is_empty()
         || !filters.balance.as_str().trim().is_empty()
@@ -36,6 +39,9 @@ pub(super) fn matching_indices(current: &AppState) -> (bool, Vec<usize>) {
         .iter()
         .enumerate()
         .filter_map(|(index, row)| {
+            if !category.is_empty() && row.category.label() != category {
+                return None;
+            }
             if !receipt.is_empty() && !row.receipt.to_lowercase().contains(&receipt) {
                 return None;
             }
@@ -149,7 +155,15 @@ pub(super) fn refresh_transactions(ui: &MainWindow, current: &AppState) {
         .map(|&index| current.rows[index].to_ui())
         .collect();
 
+    // Offer only the categories that occur in the loaded statements.
+    let categories: Vec<SharedString> = Category::ALL
+        .into_iter()
+        .filter(|&category| current.rows.iter().any(|row| row.category == category))
+        .map(|category| category.label().into())
+        .collect();
+
     let data = ui.global::<TransactionsData>();
+    data.set_categories(ModelRc::new(VecModel::from(categories)));
     data.set_rows(ModelRc::new(VecModel::from(rows)));
     data.set_total_paid_in(total_paid_in.to_string().into());
     data.set_total_paid_out(total_paid_out.to_string().into());
@@ -164,6 +178,7 @@ pub(super) fn default_filters() -> Filters {
         receipt: "".into(),
         details: "".into(),
         status: "".into(),
+        category: "".into(),
         paid_in: "".into(),
         paid_out: "".into(),
         balance: "".into(),

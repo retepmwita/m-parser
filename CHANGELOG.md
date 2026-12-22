@@ -5,6 +5,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [m-parser-gui 0.1.3] - 2026-12-22
+
+### Added
+
+- `m-parser-gui`: one-click category filters above the transaction table (Received, Sent,
+  Tills, Paybills, Withdrawals, Deposits, Airtime, Savings, Fuliza, Fuliza repaid, Charges
+  and Other). Categories are derived from the transaction details and the selection combines with the other filters and applies
+  to exports.
+
 ## [0.4.3] - 2026-12-22
 
 (`m-parser` `0.4.3`, `m-parser-cli` `0.4.1` and `m-parser-gui` `0.1.2`.)
