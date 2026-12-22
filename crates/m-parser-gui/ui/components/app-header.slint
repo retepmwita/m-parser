@@ -7,6 +7,8 @@ import { ResultsState } from "../backend.slint";
 export component AppHeader inherits Rectangle {
     height: 44px;
     background: Theme.background;
+    callback about();
+
     HorizontalLayout {
         padding-left: 12px;
         padding-right: 12px;
@@ -32,16 +34,22 @@ export component AppHeader inherits Rectangle {
             HorizontalLayout {
                 spacing:  20px;
                 if ResultsState.has-results: Button {
-                    width: 120px;
-                    variant: "outline";
-                    text: "New statement(s)";
-                    small: false;
+                    width: 60px;
+                    text: "New";
                     clicked => { ResultsState.new-statements(); }
                 }
                 Button {
                     variant: "ghost";
                     small: false;
+                    icon: @image-url("../assets/info.svg");
+                    label: "About";
+                    clicked => { root.about(); }
+                }
+                Button {
+                    variant: "ghost";
+                    small: false;
                     icon: Theme.dark ? @image-url("../assets/sun.svg") : @image-url("../assets/moon.svg");
+                    label: Theme.dark ? "Switch to light mode" : "Switch to dark mode";
                     clicked => { Theme.dark = !Theme.dark; Theme.dark-changed(Theme.dark); }
                 }
             }

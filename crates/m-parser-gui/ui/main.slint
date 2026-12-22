@@ -63,7 +63,9 @@ export component MainWindow inherits Window {
     changed dark => { Palette.color-scheme = dark ? ColorScheme.dark : ColorScheme.light; }
 
     VerticalLayout {
-        AppHeader { }
+        AppHeader {
+            about => { root.about-open = true; }
+        }
         if !ResultsState.has-results: LandingScreen { vertical-stretch: 1; }
         if ResultsState.has-results: ResultsScreen { vertical-stretch: 1; export => { root.export-open = true; } }
     }
@@ -121,7 +123,7 @@ export component MainWindow inherits Window {
                     font-size: Theme.text-body;
                 }
                 Label {
-                    text: "GPL-3.0 License · Peter Mwita";
+                    text: "GPL-3.0 License · Peter Mwita · mparser@astermail.org";
                     color: Theme.muted-foreground;
                     font-size: Theme.text-xs;
                 }
