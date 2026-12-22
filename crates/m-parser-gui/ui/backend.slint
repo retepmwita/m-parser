@@ -1,0 +1,89 @@
+// Data and actions shared with the host application. Preview sample values are replaced by the
+// Rust host at runtime.
+export global AppInfo {
+    in property <string> version: "0.1.1";
+}
+
+export struct PickedFile { name: string, size: string, password: string }
+export struct DetailRow { label: string, value: string }
+export struct SummaryRow { kind: string, paid-in: string, paid-out: string }
+export struct Transaction {
+    receipt: string, time: string, details: string, status: string, tone: string,
+    paid-in: string, paid-out: string, balance: string,
+}
+export struct DateFilter { set: bool, year: int, month: int, day: int }
+export struct Filters {
+    receipt: string, details: string, status: string,
+    paid-in: string, paid-out: string, balance: string,
+}
+export enum SortDirection { none, ascending, descending }
+
+export global ToastState {
+    in-out property <bool> visible: false;
+    in property <string> title: "";
+    in property <string> message: "";
+    callback dismiss();
+}
+
+export global LandingState {
+    in-out property <[PickedFile]> files: [
+        { name: "statement-january.pdf", size: "182 KB" },
+        { name: "statement-february.pdf", size: "164 KB" },
+    ];
+    in property <string> files-summary: "2 files · 346 KB";
+    in property <bool> busy: false;
+    callback add-files();
+    callback remove-file(int);
+    callback clear-files();
+    callback password-changed(int, string);
+    callback submit();
+}
+
+export global ResultsState {
+    in property <bool> has-results: false;
+    in property <bool> merged: false;
+    in property <string> title: "statement-january.pdf";
+    callback new-statements();
+    callback export(string);
+}
+
+export global DetailsData {
+    in property <[DetailRow]> details: [
+        { label: "Customer name", value: "JANE WANJIKU DOE" },
+        { label: "Mobile number", value: "0700000000" },
+        { label: "Email address", value: "jane@example.com" },
+        { label: "Statement period", value: "01 Jan 2026 - 31 Jan 2026" },
+        { label: "Request date", value: "01 Feb 2026" },
+    ];
+    in property <[SummaryRow]> summary: [
+        { kind: "Send Money", paid-out: "4,500.00" },
+        { kind: "Received Money", paid-in: "12,000.00" },
+        { kind: "Pay Bill", paid-out: "2,350.00" },
+        { kind: "Buy Goods", paid-out: "1,120.00" },
+    ];
+    in property <SummaryRow> total: { kind: "Total", paid-in: "12,000.00", paid-out: "7,970.00" };
+}
+
+export global TransactionsData {
+    // Already filtered, sorted and formatted by the host.
+    in property <[Transaction]> rows: [
+        { receipt: "TAB1C2D3E4", time: "2026-01-03 09:14:22", details: "Funds received from JOHN DOE", status: "Completed", tone: "success", paid-in: "12,000.00", balance: "14,250.00" },
+        { receipt: "TAC5F6G7H8", time: "2026-01-07 18:02:10", details: "Pay Bill to KPLC PREPAID", status: "Completed", tone: "success", paid-out: "2,350.00", balance: "11,900.00" },
+        { receipt: "TAD9J0K1L2", time: "2026-01-12 12:45:51", details: "Customer Transfer to MARY A.", status: "Completed", tone: "success", paid-out: "4,500.00", balance: "7,400.00" },
+        { receipt: "TAE3M4N5P6", time: "2026-01-20 07:30:05", details: "Merchant Payment to CORNER SHOP", status: "Failed", tone: "destructive", paid-out: "1,120.00", balance: "6,280.00" },
+    ];
+    in property <string> total-paid-in: "12,000.00";
+    in property <string> total-paid-out: "7,970.00";
+    in property <string> count-label: "4 transactions";
+    in property <bool> filtering: false;
+    in property <DateFilter> earliest: { set: true, year: 2026, month: 1, day: 3 };
+    in property <DateFilter> latest: { set: true, year: 2026, month: 1, day: 20 };
+    in-out property <Filters> filters;
+    in-out property <DateFilter> from;
+    in-out property <DateFilter> to;
+    in-out property <string> sort-key: "";
+    in-out property <SortDirection> sort-direction: SortDirection.none;
+    callback filters-changed();
+    callback clear-filters();
+    callback sort-changed(string, SortDirection);
+}

@@ -1,0 +1,265 @@
+// Filterable, sortable, resizable transaction table.
+
+import { ListView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { TransactionsData, SortDirection } from "backend.slint";
+import { Badge, Button, Card, Divider, Icon, Label } from "components/controls.slint";
+import { TextField } from "components/text-field.slint";
+import { DatePicker } from "components/date-picker.slint";
+
+// Title with sort button, filter content below, and a resize handle at the end edge.
+component HeaderCell inherits Rectangle {
+    in property <string> title;
+    in property <string> key;
+    in property <bool> sortable: true;
+    in property <bool> numeric;
+    callback resize(length);
+    private property <SortDirection> direction: TransactionsData.sort-key == key ? TransactionsData.sort-direction : SortDirection.none;
+
+    min-width: 0px;
+    VerticalLayout {
+        padding: 6px;
+        spacing: 4px;
+        alignment: start;
+        HorizontalLayout {
+            height: 20px;
+            Label {
+                text: root.title;
+                font-weight: 500;
+                horizontal-stretch: 1;
+                min-width: 0px;
+                overflow: elide;
+                horizontal-alignment: root.numeric ? right : left;
+            }
+            if root.sortable: Button {
+                variant: "ghost";
+                height: 20px;
+                opacity: root.direction == SortDirection.none ? 0.5 : 1;
+                icon: root.direction == SortDirection.ascending ? @image-url("assets/up.svg")
+                    : root.direction == SortDirection.descending ? @image-url("assets/down.svg") : @image-url("assets/sort.svg");
+                label: "Sort by " + root.title + (root.direction == SortDirection.ascending ? ", ascending" : root.direction == SortDirection.descending ? ", descending" : "");
+                clicked => {
+                    TransactionsData.sort-direction = root.direction == SortDirection.none ? SortDirection.ascending
+                        : root.direction == SortDirection.ascending ? SortDirection.descending : SortDirection.none;
+                    TransactionsData.sort-key = TransactionsData.sort-direction == SortDirection.none ? "" : root.key;
+                    TransactionsData.sort-changed(TransactionsData.sort-key, TransactionsData.sort-direction);
+                }
+            }
+        }
+        @children
+    }
+    TouchArea {
+        x: parent.width - self.width;
+        width: 6px;
+        mouse-cursor: col-resize;
+        moved => { if self.pressed { root.resize(self.mouse-x - self.pressed-x); } }
+        Rectangle { x: parent.width - 1px; width: 1px; background: parent.has-hover ? Theme.ring : Theme.border; }
+    }
+}
+
+component Cell inherits HorizontalLayout {
+    in property <string> text;
+    in property <color> ink: Theme.foreground;
+    in property <bool> mono;
+    in property <bool> numeric;
+    padding-left: 8px;
+    padding-right: 8px;
+    Label {
+        text: root.text;
+        color: root.ink;
+        font-family: root.mono ? Theme.mono : "";
+        horizontal-alignment: root.numeric ? right : left;
+        overflow: elide;
+        min-width: 0px;
+    }
+}
+
+export component TransactionsView inherits Rectangle {
+    preferred-width: 1280px;
+    preferred-height: 580px;
+    background: Theme.background;
+    accessible-role: tab-panel;
+    accessible-label: "Transactions";
+    callback export();
+
+    private property <[length]> widths: [110px, 200px, 120px, 96px, 96px, 96px, 96px];
+    private property <length> fixed: widths[0] + widths[1] + widths[3] + widths[4] + widths[5] + widths[6];
+    private property <int> selected: -1;
+
+    function resize(column: int, delta: length) {
+        root.widths[column] = clamp(root.widths[column] + delta, column == 2 ? 120px : 72px, 1200px);
+    }
+    function set-filters() { TransactionsData.filters-changed(); }
+
+    VerticalLayout {
+        padding: Theme.space-5;
+        card := Card {
+            pad: 0px;
+            gap: 0px;
+            HorizontalLayout {
+                height: 52px;
+                padding-left: 20px;
+                padding-right: 20px;
+                spacing: 12px;
+                Label { text: "Transactions"; font-size: Theme.text-base; font-weight: 600; horizontal-stretch: 1; }
+                if TransactionsData.filtering: VerticalLayout {
+                    alignment: center;
+                    Button {
+                        variant: "destructive";
+                        icon: @image-url("assets/trash.svg");
+                        text: "Clear filters";
+                        clicked => {
+                            TransactionsData.filters = { };
+                            TransactionsData.from.set = false;
+                            TransactionsData.to.set = false;
+                            TransactionsData.clear-filters();
+                        }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Button {
+                        icon: @image-url("assets/export.svg");
+                        text: "Export";
+                        clicked => { root.export(); }
+                    }
+                }
+                VerticalLayout { alignment: center; Badge { text: TransactionsData.count-label; } }
+            }
+            Divider { }
+            Rectangle {
+                height: 40px;
+                background: Theme.muted;
+                accessible-role: text;
+                accessible-label: "Transactions total: paid in " + TransactionsData.total-paid-in + ", paid out " + TransactionsData.total-paid-out;
+                HorizontalLayout {
+                    padding-right: 20px;
+                    spacing: 8px;
+                    alignment: end;
+                    Label { text: "Paid In"; font-size: Theme.text-xs; font-weight: 500; color: Theme.muted-foreground; }
+                    Label { text: TransactionsData.total-paid-in; font-family: Theme.mono; font-weight: 600; color: Theme.success; }
+                    Rectangle { width: 8px; }
+                    Label { text: "Paid Out"; font-size: Theme.text-xs; font-weight: 500; color: Theme.muted-foreground; }
+                    Label { text: TransactionsData.total-paid-out; font-family: Theme.mono; font-weight: 600; color: Theme.destructive; }
+                }
+            }
+            Divider { }
+            grid := Rectangle {
+                vertical-stretch: 1;
+                clip: true;
+                accessible-role: table;
+                accessible-label: "Statement transactions";
+                property <length> details-width: max(root.widths[2], self.width - root.fixed);
+                property <length> content-width: root.fixed + details-width;
+
+                VerticalLayout {
+                    Rectangle {
+                        height: 96px;
+                        clip: true;
+                        HorizontalLayout {
+                            // Follows the list's horizontal scroll.
+                            x: list.content-x;
+                            width: grid.content-width;
+                            HeaderCell {
+                                width: root.widths[0]; title: "Receipt"; key: "receiptNo";
+                                resize(d) => { root.resize(0, d); }
+                                TextField { placeholder: "Filter"; label: "Filter Receipt"; text <=> TransactionsData.filters.receipt; edited(v) => { root.set-filters(); } }
+                            }
+                            HeaderCell {
+                                width: root.widths[1]; title: "Completion time"; key: "completionTime";
+                                resize(d) => { root.resize(1, d); }
+                                DatePicker { value <=> TransactionsData.from; min: TransactionsData.earliest; max: TransactionsData.latest; fallback: TransactionsData.earliest; placeholder: "From"; label: "From completion date"; changed-value => { root.set-filters(); } }
+                                DatePicker { value <=> TransactionsData.to; min: TransactionsData.earliest; max: TransactionsData.latest; fallback: TransactionsData.latest; placeholder: "To"; label: "To completion date"; changed-value => { root.set-filters(); } }
+                            }
+                            HeaderCell {
+                                width: grid.details-width; title: "Details"; key: "details"; sortable: false;
+                                resize(d) => { root.resize(2, d); }
+                                TextField { placeholder: "Filter"; label: "Filter Details"; text <=> TransactionsData.filters.details; edited(v) => { root.set-filters(); } }
+                            }
+                            HeaderCell {
+                                width: root.widths[3]; title: "Status"; key: "status";
+                                resize(d) => { root.resize(3, d); }
+                                TextField { placeholder: "Filter"; label: "Filter Status"; text <=> TransactionsData.filters.status; edited(v) => { root.set-filters(); } }
+                            }
+                            HeaderCell {
+                                width: root.widths[4]; title: "Paid in"; key: "paidIn"; numeric: true;
+                                resize(d) => { root.resize(4, d); }
+                                TextField { placeholder: ">, <, a..b"; label: "Filter Paid in"; text <=> TransactionsData.filters.paid-in; edited(v) => { root.set-filters(); } }
+                            }
+                            HeaderCell {
+                                width: root.widths[5]; title: "Paid out"; key: "paidOut"; numeric: true;
+                                resize(d) => { root.resize(5, d); }
+                                TextField { placeholder: ">, <, a..b"; label: "Filter Paid out"; text <=> TransactionsData.filters.paid-out; edited(v) => { root.set-filters(); } }
+                            }
+                            HeaderCell {
+                                width: root.widths[6]; title: "Balance"; key: "balance"; numeric: true;
+                                resize(d) => { root.resize(6, d); }
+                                TextField { placeholder: ">, <, a..b"; label: "Filter Balance"; text <=> TransactionsData.filters.balance; edited(v) => { root.set-filters(); } }
+                            }
+                        }
+                    }
+                    Divider { }
+                    Rectangle {
+                        vertical-stretch: 1;
+                        list := ListView {
+                            content-width: grid.content-width;
+                            for row[index] in TransactionsData.rows: Rectangle {
+                                height: 40px;
+                                background: root.selected == index ? Theme.primary.with-alpha(0.15)
+                                    : hover.has-hover ? Theme.accent
+                                    : mod(index, 2) == 1 ? Theme.muted.with-alpha(0.4) : transparent;
+                                accessible-role: list-item;
+                                accessible-label: row.receipt + ", " + row.time + ", " + row.details + ", " + row.status + ", paid in " + row.paid-in + ", paid out " + row.paid-out + ", balance " + row.balance;
+                                accessible-item-selectable: true;
+                                accessible-item-selected: root.selected == index;
+                                accessible-item-index: index;
+                                hover := TouchArea { clicked => { root.selected = index; keys.focus(); } }
+                                HorizontalLayout {
+                                    width: grid.content-width;
+                                    alignment: start;
+                                    Cell { width: root.widths[0]; text: row.receipt; mono: true; }
+                                    Cell { width: root.widths[1]; text: row.time; }
+                                    Cell { width: grid.details-width; text: row.details; }
+                                    Rectangle {
+                                        width: root.widths[3];
+                                        HorizontalLayout { alignment: center; VerticalLayout { alignment: center; Badge { text: row.status; tone: row.tone; } } }
+                                    }
+                                    Cell { width: root.widths[4]; text: row.paid-in; mono: true; numeric: true; ink: Theme.success; }
+                                    Cell { width: root.widths[5]; text: row.paid-out; mono: true; numeric: true; ink: Theme.destructive; }
+                                    Cell { width: root.widths[6]; text: row.balance; mono: true; numeric: true; }
+                                }
+                            }
+                        }
+                        if TransactionsData.rows.length == 0: VerticalLayout {
+                            alignment: center;
+                            spacing: 6px;
+                            Label { horizontal-alignment: center; font-weight: 600; text: TransactionsData.filtering ? "No matching transactions" : "No transactions"; }
+                            Label { horizontal-alignment: center; color: Theme.muted-foreground; text: TransactionsData.filtering ? "Change or clear a filter." : "This statement has no transactions to show."; }
+                        }
+                    }
+                }
+                keys := FocusScope {
+                    width: 0px;
+                    focus-on-click: false;
+                    function select(index: int) {
+                        if TransactionsData.rows.length == 0 { return; }
+                        root.selected = index < 0 ? TransactionsData.rows.length - 1 : index >= TransactionsData.rows.length ? 0 : index;
+                        // Scroll the row into view.
+                        list.content-y = clamp(list.content-y, -root.selected * 40px - 40px + list.visible-height, -root.selected * 40px);
+                    }
+                    key-pressed(event) => {
+                        if event.text == Key.DownArrow { self.select(root.selected + 1); return accept; }
+                        if event.text == Key.UpArrow { self.select(root.selected - 1); return accept; }
+                        if event.text == Key.Home { self.select(0); return accept; }
+                        if event.text == Key.End { self.select(TransactionsData.rows.length - 1); return accept; }
+                        if event.text == Key.PageDown { self.select(min(TransactionsData.rows.length - 1, root.selected + floor(list.visible-height / 40px))); return accept; }
+                        if event.text == Key.PageUp { self.select(max(0, root.selected - floor(list.visible-height / 40px))); return accept; }
+                        if event.text == Key.Escape && root.selected >= 0 { root.selected = -1; return accept; }
+                        reject
+                    }
+                }
+                if keys.has-focus: Rectangle { border-width: 2px; border-color: Theme.ring; }
+            }
+        }
+    }
+}

@@ -1,0 +1,49 @@
+// Shared colors, spacing, typography, and control sizes for light and dark themes.
+
+export global Theme {
+    in-out property <bool> dark: true;
+    in property <bool> reduce-motion: false;
+    // Persist the choice in the host.
+    callback dark-changed(bool);
+
+    out property <color> background: dark ? oklch(0.145, 0, 0) : oklch(1, 0, 0);
+    out property <color> card: dark ? oklch(0.205, 0, 0) : oklch(1, 0, 0);
+    out property <color> popover: card;
+    out property <color> muted: dark ? oklch(0.269, 0, 0) : oklch(0.97, 0, 0);
+    out property <color> accent: muted;
+    out property <color> foreground: dark ? oklch(0.985, 0, 0) : oklch(0.145, 0, 0);
+    out property <color> muted-foreground: dark ? oklch(0.708, 0, 0) : oklch(0.556, 0, 0);
+    out property <color> primary: dark ? oklch(0.922, 0, 0) : oklch(0.205, 0, 0);
+    out property <color> primary-foreground: dark ? oklch(0.205, 0, 0) : oklch(0.985, 0, 0);
+    out property <color> border: dark ? #ffffff1a : oklch(0.922, 0, 0);
+    out property <color> input: dark ? #ffffff26 : oklch(0.922, 0, 0);
+    out property <color> ring: dark ? oklch(0.556, 0, 0) : oklch(0.708, 0, 0);
+    out property <color> success: dark ? oklch(0.765, 0.177, 163.223) : oklch(0.508, 0.118, 165.612);
+    out property <color> destructive: dark ? oklch(0.704, 0.191, 22.216) : oklch(0.577, 0.245, 27.325);
+
+    out property <length> radius: 8px;
+    out property <length> radius-lg: 12px;
+    out property <length> radius-xl: 14px;
+
+    out property <length> space-1: 4px;
+    out property <length> space-2: 8px;
+    out property <length> space-3: 12px;
+    out property <length> space-4: 16px;
+    out property <length> space-5: 20px;
+    out property <length> space-6: 24px;
+
+    out property <length> text-xs: 12px;
+    out property <length> text-body: 13px;
+    out property <length> text-sm: 14px;
+    out property <length> text-card-title: 15px;
+    out property <length> text-base: 16px;
+    out property <length> text-3xl: 30px;
+    in property <string> mono: "DejaVu Sans Mono";
+
+    out property <length> control-sm: 24px;
+    out property <length> control-md: 28px;
+    out property <length> control-lg: 32px;
+
+    out property <duration> instant: reduce-motion ? 0ms : 120ms;
+    out property <duration> fast: reduce-motion ? 0ms : 180ms;
+}

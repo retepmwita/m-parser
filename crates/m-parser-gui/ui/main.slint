@@ -1,0 +1,280 @@
+// Application window, menu shortcuts, dialogs, and toast overlay.
+
+import { Palette, AboutSlint } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { AppInfo, ToastState, LandingState, ResultsState, DetailsData, TransactionsData } from "backend.slint";
+import { AppHeader } from "components/app-header.slint";
+import { Button, Card, Divider, Label, Toast } from "components/controls.slint";
+import { LandingScreen } from "landing.slint";
+import { ResultsScreen } from "results.slint";
+
+export { PickedFile, DetailRow, SummaryRow, Transaction, DateFilter, Filters, SortDirection } from "backend.slint";
+export { AppInfo, ToastState, Theme, LandingState, ResultsState, DetailsData, TransactionsData }
+
+export component MainWindow inherits Window {
+    title: "M-Parser";
+    preferred-width: 1280px;
+    preferred-height: 720px;
+    min-width: 880px;
+    min-height: 560px;
+    background: Theme.background;
+    icon: @image-url("assets/app-icon-256.png");
+
+    private property <bool> about-open: false;
+    private property <bool> export-open: false;
+    private property <string> export-format: "csv";
+
+    MenuBar {
+        visible: false;
+        Menu {
+            title: "File";
+            if ResultsState.has-results: MenuItem {
+                title: "New";
+                activated => { ResultsState.new-statements(); }
+                shortcut: @keys(Control + N);
+            }
+            if ResultsState.has-results: MenuItem {
+                title: "Export...";
+                activated => { root.export-open = true; }
+                shortcut: @keys(Control + E);
+            }
+            MenuSeparator {}
+            MenuItem {
+                title: "Quit";
+                activated => { quit(); }
+                shortcut: @keys(Control + Q);
+            }
+        }
+        Menu {
+            title: "Help";
+            MenuItem {
+                title: "About";
+                activated => { root.about-open = true; }
+                shortcut: @keys(Control + H);
+            }
+        }
+    }
+
+    callback quit();
+
+    // Keeps std-widgets (scroll bars) in step with the app's appearance.
+    private property <bool> dark: Theme.dark;
+    init => { Palette.color-scheme = dark ? ColorScheme.dark : ColorScheme.light; }
+    changed dark => { Palette.color-scheme = dark ? ColorScheme.dark : ColorScheme.light; }
+
+    VerticalLayout {
+        AppHeader { }
+        if !ResultsState.has-results: LandingScreen { vertical-stretch: 1; }
+        if ResultsState.has-results: ResultsScreen { vertical-stretch: 1; export => { root.export-open = true; } }
+    }
+
+    if root.about-open: Rectangle {
+        background: #00000080;
+        TouchArea {
+            clicked => { root.about-open = false; }
+        }
+        about-keys := FocusScope {
+            width: 0px;
+            init => { self.focus(); }
+            key-pressed(event) => {
+                if event.text == Key.Escape { root.about-open = false; return accept; }
+                reject
+            }
+        }
+        Rectangle {
+            width: 380px;
+            height: dialog-card.preferred-height;
+            TouchArea { } // Absorb clicks inside the dialog.
+            dialog-card := Card {
+                width: 100%;
+                pad: Theme.space-5;
+                gap: Theme.space-4;
+                HorizontalLayout {
+                padding-left: Theme.space-5;
+                padding-right: Theme.space-5;
+                spacing: Theme.space-3;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 40px;
+                        height: 40px;
+                        border-radius: Theme.radius-lg;
+                        background: Theme.primary;
+                        Text { text: "M"; color: Theme.primary-foreground; font-size: Theme.text-base; font-weight: 600; }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 2px;
+                    Label { text: "M-Parser"; font-size: Theme.text-card-title; font-weight: 600; }
+                    Label { text: "Version \{AppInfo.version}"; font-size: Theme.text-xs; color: Theme.muted-foreground; }
+                }
+            }
+            Divider { }
+            VerticalLayout {
+                padding-left: Theme.space-5;
+                padding-right: Theme.space-5;
+                spacing: Theme.space-2;
+                Label {
+                    text: "A local desktop reader and exporter for Safaricom M-Pesa PDF statements. Everything is processed on this device.";
+                    wrap: word-wrap;
+                    font-size: Theme.text-body;
+                }
+                Label {
+                    text: "GPL-3.0 License · Peter Mwita";
+                    color: Theme.muted-foreground;
+                    font-size: Theme.text-xs;
+                }
+            }
+            HorizontalLayout {
+                alignment: center;
+                height: 100px;
+                AboutSlint {}
+            }
+            HorizontalLayout {
+                padding-left: Theme.space-5;
+                padding-right: Theme.space-5;
+                alignment: space-evenly;
+                Button {
+                    width: 100px;
+                    text: "Github";
+                    small: false;
+                    clicked => {
+                        Platform.open-url("https://github.com/retepmwita/m-parser");
+                    }
+                }
+                Button {
+                    width: 100px;
+                    text: "Close";
+                    variant: "outline";
+                    small: false;
+                    clicked => { root.about-open = false; }
+                }
+            }
+            }
+        }
+    }
+
+    if ResultsState.has-results && root.export-open: Rectangle {
+        background: #00000080;
+        TouchArea {
+            clicked => { root.export-open = false; }
+        }
+        export-keys := FocusScope {
+            width: 0px;
+            init => { self.focus(); }
+            key-pressed(event) => {
+                if event.text == Key.Escape { root.export-open = false; return accept; }
+                if event.text == Key.Return {
+                    root.export-open = false;
+                    ResultsState.export(root.export-format);
+                    return accept;
+                }
+                reject
+            }
+        }
+        Rectangle {
+            width: 400px;
+            height: export-card.preferred-height;
+            TouchArea { } // Absorb clicks inside the dialog.
+            export-card := Card {
+                width: 100%;
+                pad: Theme.space-5;
+                gap: Theme.space-4;
+                VerticalLayout {
+                    padding-left: Theme.space-5;
+                    padding-right: Theme.space-5;
+                    spacing: 2px;
+                    Label {
+                        text: ResultsState.merged || TransactionsData.filtering ? "Export transactions" : "Export statement";
+                        font-size: Theme.text-card-title;
+                        font-weight: 600;
+                    }
+                    Label {
+                        text: ResultsState.merged || TransactionsData.filtering
+                            ? "Only the visible transactions table will be exported."
+                            : "Details, summary, and transactions will be exported.";
+                        font-size: Theme.text-xs;
+                        color: Theme.muted-foreground;
+                        wrap: word-wrap;
+                    }
+                }
+                Divider { }
+                VerticalLayout {
+                    padding-left: Theme.space-5;
+                    padding-right: Theme.space-5;
+                    spacing: Theme.space-2;
+                    for option in [
+                        { id: "csv", name: "CSV", detail: "Comma-separated values (.csv)" },
+                        { id: "md", name: "Markdown", detail: "Markdown tables (.md)" },
+                        { id: "html", name: "HTML", detail: "Standalone web document (.html)" },
+                        { id: "json", name: "JSON", detail: "Structured data (.json)" },
+                        { id: "xlsx", name: "Excel Workbook", detail: "Spreadsheet (.xlsx)" },
+                    ]: Rectangle {
+                        height: 44px;
+                        border-radius: Theme.radius;
+                        border-width: root.export-format == option.id ? 2px : 1px;
+                        border-color: root.export-format == option.id ? Theme.primary : Theme.border;
+                        background: root.export-format == option.id ? Theme.muted : opt-area.has-hover ? Theme.accent : transparent;
+                        opt-area := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.export-format = option.id; }
+                        }
+                        HorizontalLayout {
+                            padding-left: Theme.space-3;
+                            padding-right: Theme.space-3;
+                            spacing: Theme.space-2;
+                            VerticalLayout {
+                                alignment: center;
+                                horizontal-stretch: 1;
+                                Label { text: option.name; font-weight: 500; font-size: Theme.text-body; }
+                                Label { text: option.detail; color: Theme.muted-foreground; font-size: Theme.text-xs; }
+                            }
+                            if root.export-format == option.id: VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 8px;
+                                    height: 8px;
+                                    border-radius: 4px;
+                                    background: Theme.primary;
+                                }
+                            }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    padding-left: Theme.space-5;
+                    padding-right: Theme.space-5;
+                    spacing: Theme.space-2;
+                    alignment: end;
+                    Button {
+                        variant: "outline";
+                        text: "Cancel";
+                        small: false;
+                        clicked => { root.export-open = false; }
+                    }
+                    Button {
+                        text: "Export...";
+                        small: false;
+                        clicked => {
+                            root.export-open = false;
+                            ResultsState.export(root.export-format);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if ToastState.visible: Rectangle {
+        x: parent.width - self.width - Theme.space-5;
+        y: parent.height - self.height - Theme.space-5;
+        width: min(420px, parent.width - 2 * Theme.space-5);
+        height: toast.preferred-height;
+        toast := Toast {
+            title: ToastState.title;
+            message: ToastState.message;
+            close => { ToastState.visible = false; ToastState.dismiss(); }
+        }
+    }
+}

@@ -1,0 +1,44 @@
+[package]
+name = "m-parser-gui"
+version = "0.1.1"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+description = "Desktop application to filter and export Safaricom M-Pesa PDF statements."
+license = "GPL-3.0-only"
+repository.workspace = true
+readme = "README.md"
+keywords.workspace = true
+categories.workspace = true
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "m-parser-gui"
+path = "src/main.rs"
+
+[dependencies]
+m-parser = { version = "0.4", path = "../m-parser", features = ["json", "xlsx"] }
+rfd = "0.17.2"
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+js-sys = "0.3"
+wasm-bindgen = { version = "0.2" }
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+    "Blob", "BlobPropertyBag", "Document", "Element", "HtmlAnchorElement", "HtmlElement",
+    "Node", "Storage", "Url", "Window",
+] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+slint = "1.19.1"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+slint = { version = "1.19.1", default-features = false, features = [
+    "std", "compat-1-18", "backend-winit", "renderer-femtovg",
+] }
+
+[build-dependencies]
+slint-build = "1.19.0"

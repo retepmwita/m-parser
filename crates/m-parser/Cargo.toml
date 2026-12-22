@@ -21,11 +21,11 @@ json = ["dep:serde_json"]
 xlsx = ["dep:rust_xlsxwriter"]
 
 [dependencies]
-jiff = { version = "1.1.1", features = ["serde"] }
-lopdf = "0.48.0"
+jiff = { version = "1.1.1", default-features = false, features = ["std", "serde"] }
+lopdf = { version = "0.48", default-features = false, features = ["wasm_js"] }
 rayon = "1.12.0"
 rust_decimal = "1.43.0"
-rust_xlsxwriter = { version = "0.96", optional = true }
+rust_xlsxwriter = { version = "0.96", optional = true, features = ["wasm"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0", optional = true }
 thiserror = "2.0.21"

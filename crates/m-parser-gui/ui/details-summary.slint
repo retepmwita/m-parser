@@ -1,0 +1,99 @@
+import { ScrollView } from "std-widgets.slint";
+// Statement metadata and summary tables.
+
+import { Theme } from "theme.slint";
+import { DetailsData } from "backend.slint";
+import { Card, Divider, Label } from "components/controls.slint";
+
+component Value inherits TextInput {
+    read-only: true;
+    color: Theme.foreground;
+    font-size: Theme.text-sm;
+    vertical-alignment: center;
+    horizontal-stretch: 1;
+    accessible-role: text;
+    accessible-label: self.text;
+}
+
+component Heading inherits HorizontalLayout {
+    in property <string> text;
+    padding-left: 12px;
+    Label { text: root.text; font-size: Theme.text-card-title; font-weight: 600; }
+}
+
+component SummaryLine inherits HorizontalLayout {
+    in property <string> kind;
+    in property <string> paid-in;
+    in property <string> paid-out;
+    in property <bool> header;
+    in property <bool> strong;
+    height: 36px;
+    padding-left: 8px;
+    padding-right: 8px;
+    accessible-role: list-item;
+    accessible-label: header ? "Transaction type, Paid in, Paid out" : kind + ", paid in " + paid-in + ", paid out " + paid-out;
+    Label {
+        text: root.kind;
+        horizontal-stretch: 1;
+        min-width: 0px;
+        overflow: elide;
+        font-weight: root.strong || root.header ? 600 : 400;
+    }
+    for amount in [root.paid-in, root.paid-out]: Label {
+        width: 160px;
+        text: amount;
+        horizontal-alignment: right;
+        font-family: root.header ? "" : Theme.mono;
+        font-weight: root.strong || root.header ? 600 : 400;
+    }
+}
+
+export component DetailsSummaryView inherits Rectangle {
+    preferred-width: 1280px;
+    preferred-height: 580px;
+    background: Theme.background;
+    accessible-role: tab-panel;
+    accessible-label: "Details and summary";
+
+    ScrollView {
+        content-width: self.visible-width;
+        content-height: max(self.visible-height, page.preferred-height);
+        page := VerticalLayout {
+            padding: Theme.space-5;
+            spacing: Theme.space-4;
+            alignment: start;
+            Card {
+                Heading { text: "Account details"; }
+                VerticalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    for row[index] in DetailsData.details: VerticalLayout {
+                        HorizontalLayout {
+                            height: 36px;
+                            padding-left: 8px;
+                            Label { width: 192px; text: row.label; color: Theme.muted-foreground; }
+                            Value { text: row.value; }
+                        }
+                        if index < DetailsData.details.length - 1: Divider { }
+                    }
+                }
+            }
+            Card {
+                Heading { text: "Summary"; }
+                VerticalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    accessible-role: table;
+                    accessible-label: "Statement summary";
+                    SummaryLine { kind: "Transaction type"; paid-in: "Paid in"; paid-out: "Paid out"; header: true; }
+                    Divider { }
+                    for row in DetailsData.summary: VerticalLayout {
+                        SummaryLine { kind: row.kind; paid-in: row.paid-in; paid-out: row.paid-out; }
+                        Divider { }
+                    }
+                    SummaryLine { kind: DetailsData.total.kind; paid-in: DetailsData.total.paid-in; paid-out: DetailsData.total.paid-out; strong: true; }
+                }
+            }
+        }
+    }
+}

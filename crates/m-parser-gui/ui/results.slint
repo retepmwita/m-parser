@@ -1,0 +1,75 @@
+// Statement results layout with details and transactions tabs.
+
+import { Theme } from "theme.slint";
+import { ResultsState } from "backend.slint";
+import { Button, Divider, Label } from "components/controls.slint";
+import { DetailsSummaryView } from "details-summary.slint";
+import { TransactionsView } from "transactions.slint";
+
+export component ResultsScreen inherits Rectangle {
+    in-out property <int> tab: 0;
+    callback export();
+    preferred-width: 1280px;
+    preferred-height: 676px;
+    background: Theme.background;
+
+    VerticalLayout {
+        Rectangle {
+            background: Theme.card;
+            vertical-stretch: 0;
+            VerticalLayout {
+                HorizontalLayout {
+                    padding: 16px;
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    spacing: 16px;
+                }
+                if !ResultsState.merged: HorizontalLayout {
+                    padding-left: 20px;
+                    alignment: start;
+                    tabs := FocusScope {
+                        width: 260px;
+                        height: 32px;
+                        focus-on-click: false;
+                        accessible-role: tab-list;
+                        accessible-label: "Statement views";
+                        key-pressed(event) => {
+                            if event.text == Key.LeftArrow || event.text == Key.RightArrow { root.tab = 1 - root.tab; return accept; }
+                            reject
+                        }
+                        for name[index] in ["Details & Summary", "Transactions"]: Rectangle {
+                            x: index == 0 ? 0px : 144px;
+                            width: index == 0 ? 144px : 116px;
+                            border-radius: Theme.radius;
+                            border-width: tabs.has-focus && root.tab == index ? 2px : 0px;
+                            border-color: Theme.ring;
+                            accessible-role: AccessibleRole.tab;
+                            accessible-label: name;
+                            accessible-item-selectable: true;
+                            accessible-item-selected: root.tab == index;
+                            accessible-action-default => { root.tab = index; }
+                            Label {
+                                text: name;
+                                horizontal-alignment: center;
+                                font-weight: 500;
+                                color: root.tab == index || area.has-hover ? Theme.foreground : Theme.muted-foreground;
+                            }
+                            area := TouchArea { mouse-cursor: pointer; clicked => { root.tab = index; } }
+                        }
+                        Rectangle {
+                            y: parent.height - 2px;
+                            height: 2px;
+                            x: root.tab == 0 ? 0px : 144px;
+                            width: root.tab == 0 ? 144px : 116px;
+                            background: Theme.foreground;
+                            animate x, width { duration: Theme.fast; easing: ease-out; }
+                        }
+                    }
+                }
+                Divider { }
+            }
+        }
+        if !ResultsState.merged && root.tab == 0: DetailsSummaryView { vertical-stretch: 1; }
+        if ResultsState.merged || root.tab == 1: TransactionsView { vertical-stretch: 1; export => { root.export(); } }
+    }
+}

@@ -1,0 +1,185 @@
+// Statement selection, password entry, and open action.
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { LandingState } from "backend.slint";
+import { Badge, Button, Card, Divider, Icon, Label } from "components/controls.slint";
+import { TextField } from "components/text-field.slint";
+
+export component LandingScreen inherits Rectangle {
+    background: Theme.background;
+    preferred-width: 1280px;
+    preferred-height: 676px;
+
+    ScrollView {
+        content-width: self.visible-width;
+        content-height: max(self.visible-height, page.preferred-height);
+        page := VerticalLayout {
+            padding: Theme.space-6;
+            alignment: center;
+            HorizontalLayout {
+                alignment: center;
+                VerticalLayout {
+                    width: min(576px, root.width - 48px);
+                    spacing: 28px;
+                    VerticalLayout {
+                        spacing: Theme.space-3;
+                        HorizontalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 56px;
+                                height: 56px;
+                                border-radius: 16px;
+                                background: Theme.muted;
+                                Icon { source: @image-url("assets/file-text.svg"); width: 28px; colorize: Theme.primary; }
+                            }
+                        }
+                        VerticalLayout {
+                            spacing: 6px;
+                            Label { text: "Open your statements"; font-size: Theme.text-3xl; font-weight: 600; horizontal-alignment: center; wrap: word-wrap; }
+                            Label { text: "Choose one or more M-Pesa PDF statements."; color: Theme.muted-foreground; horizontal-alignment: center; wrap: word-wrap; }
+                        }
+                    }
+                    Card {
+                        gap: LandingState.files.length > 0 ? 16px : 0px;
+                        if LandingState.files.length == 0 && !LandingState.busy: VerticalLayout {
+                            padding: Theme.space-5;
+                            spacing: Theme.space-4;
+                            alignment: center;
+                            VerticalLayout {
+                                spacing: Theme.space-1;
+                                Label { text: "No statements selected"; font-weight: 500; horizontal-alignment: center; }
+                            }
+                            HorizontalLayout {
+                                alignment: center;
+                                Button {
+                                    small: false;
+                                    text: "Add statements";
+                                    icon: @image-url("assets/plus.svg");
+                                    enabled: !LandingState.busy;
+                                    clicked => { LandingState.add-files(); }
+                                }
+                            }
+                        }
+                        if LandingState.files.length > 0 || LandingState.busy: VerticalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            spacing: Theme.space-6;
+                            if LandingState.files.length > 0: VerticalLayout {
+                                spacing: Theme.space-3;
+                                HorizontalLayout {
+                                    spacing: Theme.space-1;
+                                    Label { text: "Selected"; font-weight: 500; }
+                                    Rectangle { width: 4px; }
+                                    VerticalLayout { alignment: center; Badge { text: LandingState.files-summary; } }
+                                    Rectangle { horizontal-stretch: 1; }
+                                    Button {
+                                        text: "Clear all";
+                                        variant: "ghost";
+                                        enabled: !LandingState.busy;
+                                        clicked => { LandingState.clear-files(); }
+                                    }
+                                    Button {
+                                        text: "Add more";
+                                        variant: "outline";
+                                        icon: @image-url("assets/plus.svg");
+                                        enabled: !LandingState.busy;
+                                        clicked => { LandingState.add-files(); }
+                                    }
+                                }
+                                for file[index] in LandingState.files: VerticalLayout {
+                                    spacing: Theme.space-3;
+                                    accessible-role: list-item;
+                                    accessible-label: file.name;
+                                    Rectangle {
+                                        border-width: 1px;
+                                        border-color: Theme.border;
+                                        border-radius: Theme.radius;
+                                        HorizontalLayout {
+                                            padding: 8px;
+                                            spacing: 8px;
+                                            Rectangle {
+                                                width: 36px;
+                                                height: 36px;
+                                                border-radius: Theme.radius;
+                                                background: Theme.muted;
+                                                Icon { source: @image-url("assets/file-text.svg"); }
+                                            }
+                                            VerticalLayout {
+                                                horizontal-stretch: 1;
+                                                alignment: center;
+                                                Label { text: file.name; font-weight: 500; overflow: elide; }
+                                                Label { text: file.size; color: Theme.muted-foreground; font-size: Theme.text-xs; }
+                                            }
+                                            VerticalLayout {
+                                                alignment: center;
+                                                Button {
+                                                    variant: "ghost";
+                                                    icon: @image-url("assets/x.svg");
+                                                    label: "Remove " + file.name;
+                                                    enabled: !LandingState.busy;
+                                                    clicked => { LandingState.remove-file(index); }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    HorizontalLayout {
+                                        alignment: start;
+                                        TextField {
+                                            width: 176px;
+                                            height: Theme.control-md;
+                                            password: true;
+                                            placeholder: "******";
+                                            label: "Password for " + file.name;
+                                            text: file.password;
+                                            enabled: !LandingState.busy;
+                                            edited(value) => { file.password = value; LandingState.password-changed(index, value); }
+                                            accepted => { if !LandingState.busy { LandingState.submit(); } }
+                                        }
+                                    }
+                                    Divider { }
+                                }
+                            }
+                            if LandingState.busy: Rectangle {
+                                height: 4px;
+                                border-radius: 2px;
+                                background: Theme.primary;
+                                opacity: Theme.reduce-motion ? 1 : 0.6 + 0.4 * sin(animation-tick() / 2s * 360deg);
+                                accessible-role: progress-indicator;
+                                accessible-label: "Reading statements";
+                            }
+                        }
+                        if LandingState.files.length > 0: HorizontalLayout {
+                            padding-right: 12px;
+                            alignment: end;
+                            Button {
+                                width: 160px;
+                                small: false;
+                                text: "Open";
+                                enabled: LandingState.files.length > 0 && !LandingState.busy;
+                                clicked => { LandingState.submit(); }
+                            }
+                        }
+                        if LandingState.files.length == 0 && LandingState.busy: HorizontalLayout {
+                            padding-top: Theme.space-3;
+                            alignment: center;
+                            Button {
+                                small: false;
+                                text: "Add statements";
+                                icon: @image-url("assets/plus.svg");
+                                enabled: !LandingState.busy;
+                                clicked => { LandingState.add-files(); }
+                            }
+                        }
+                    }
+                    HorizontalLayout {
+                        alignment: center;
+                        spacing: Theme.space-2;
+                        VerticalLayout { alignment: center; Icon { source: @image-url("assets/shield-check.svg"); width: 14px; colorize: Theme.muted-foreground; } }
+                        Label { text: "Everything is processed locally. No file leaves this device."; font-size: Theme.text-xs; color: Theme.muted-foreground; }
+                    }
+                }
+            }
+        }
+    }
+}

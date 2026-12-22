@@ -1,0 +1,267 @@
+// Calendar date picker constrained to the statement's available date range.
+
+import { Theme } from "../theme.slint";
+import { DateFilter } from "../backend.slint";
+import { Button, Icon, Label } from "controls.slint";
+
+export component DatePicker inherits Rectangle {
+    in-out property <DateFilter> value;
+    in property <DateFilter> min;
+    in property <DateFilter> max;
+    in property <DateFilter> fallback;
+    in property <string> placeholder;
+    in property <string> label;
+    callback changed-value();
+
+    private property <int> year;
+    private property <int> month;
+    private property <bool> year-picker-open: false;
+    private property <int> year-page-start;
+    private property <[string]> months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+    pure function pad(n: int) -> string { return n < 10 ? "0" + n : "" + n; }
+    pure function stamp(y: int, m: int, d: int) -> int { return y * 10000 + m * 100 + d; }
+    pure function month-key(y: int, m: int) -> int { return y * 12 + m; }
+    pure function days-in-month(y: int, m: int) -> int {
+        if m == 2 { return (mod(y, 4) == 0 && mod(y, 100) != 0) || mod(y, 400) == 0 ? 29 : 28; }
+        return m == 4 || m == 6 || m == 9 || m == 11 ? 30 : 31;
+    }
+    pure function valid-date(y: int, m: int, d: int) -> bool {
+        return y > 0 && m >= 1 && m <= 12 && d >= 1 && d <= root.days-in-month(y, m);
+    }
+    pure function valid(d: DateFilter) -> bool {
+        return d.set && root.valid-date(d.year, d.month, d.day);
+    }
+    pure function in-range(y: int, m: int, d: int) -> bool {
+        return root.valid-date(y, m, d)
+            && (!root.valid(root.min) || root.stamp(y, m, d) >= root.stamp(root.min.year, root.min.month, root.min.day))
+            && (!root.valid(root.max) || root.stamp(y, m, d) <= root.stamp(root.max.year, root.max.month, root.max.day));
+    }
+    // Sakamoto's method, 0 = Sunday, for the first day of the month.
+    pure function first-weekday(y: int, m: int) -> int {
+        return mod((m < 3 ? y - 1 : y) + floor((m < 3 ? y - 1 : y) / 4) - floor((m < 3 ? y - 1 : y) / 100)
+            + floor((m < 3 ? y - 1 : y) / 400) + [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4][m - 1] + 1, 7);
+    }
+    pure function date-text(d: DateFilter) -> string {
+        return d.year + "-" + root.pad(d.month) + "-" + root.pad(d.day);
+    }
+    function open() {
+        if root.has-date {
+            root.year = root.shown.year;
+            root.month = root.shown.month;
+            root.year-picker-open = false;
+            root.year-page-start = root.year - 5;
+            popup.show();
+        }
+    }
+    function step(delta: int) {
+        root.month += delta;
+        if root.month < 1 { root.month = 12; root.year -= 1; }
+        if root.month > 12 { root.month = 1; root.year += 1; }
+    }
+
+    private property <DateFilter> fallback-date: root.valid(root.fallback) ? root.fallback
+        : root.valid(root.min) ? root.min
+        : root.valid(root.max) ? root.max
+        : { set: false, year: 2026, month: 1, day: 1 };
+    private property <bool> value-valid: root.valid(root.value) && root.in-range(root.value.year, root.value.month, root.value.day);
+    private property <DateFilter> shown: root.value-valid ? root.value : root.fallback-date;
+    private property <bool> has-date: root.valid(root.fallback) || root.valid(root.min) || root.valid(root.max) || root.valid(root.value);
+
+    height: Theme.control-sm;
+    min-width: 0px;
+    border-width: focus.has-focus ? 2px : 1px;
+    border-color: focus.has-focus ? Theme.ring : Theme.input;
+    border-radius: Theme.radius;
+    background: touch.has-hover ? Theme.accent : transparent;
+    accessible-role: button;
+    accessible-label: label;
+    accessible-value: root.value-valid ? root.date-text(root.value)
+        : root.has-date ? root.date-text(root.fallback-date) : "";
+    accessible-action-default => { root.open(); }
+
+    touch := TouchArea { clicked => { root.open(); } }
+    focus := FocusScope {
+        width: 0px;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return { root.open(); return accept; }
+            reject
+        }
+    }
+    HorizontalLayout {
+        padding-left: 6px;
+        padding-right: 2px;
+        spacing: 4px;
+        Label {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            overflow: elide;
+            font-size: Theme.text-xs;
+            text: root.has-date ? root.date-text(root.shown) : root.placeholder;
+            color: root.has-date ? Theme.foreground : Theme.muted-foreground;
+        }
+        VerticalLayout {
+            alignment: center;
+            if !root.value-valid: Icon { source: @image-url("../assets/calendar.svg"); width: 14px; colorize: Theme.muted-foreground; }
+            if root.value-valid: Button {
+                variant: "ghost";
+                height: 20px;
+                icon: @image-url("../assets/x.svg");
+                label: "Reset " + root.label + " to its default date";
+                clicked => {
+                    root.value = root.fallback-date;
+                    root.changed-value();
+                }
+            }
+        }
+    }
+
+    popup := PopupWindow {
+        y: root.height + 4px;
+        width: 248px;
+        close-policy: close-on-click-outside;
+        Rectangle {
+            background: Theme.popover;
+            border-width: 1px;
+            border-color: Theme.border;
+            border-radius: Theme.radius-lg;
+            VerticalLayout {
+                padding: 10px;
+                spacing: 6px;
+                if !root.year-picker-open: HorizontalLayout {
+                    Button {
+                        variant: "ghost";
+                        height: 24px;
+                        icon: @image-url("../assets/left.svg");
+                        label: "Previous month";
+                        enabled: !root.valid(root.min) || root.month-key(root.year, root.month) > root.month-key(root.min.year, root.min.month);
+                        clicked => { root.step(-1); }
+                    }
+                    Label {
+                        horizontal-stretch: 1;
+                        horizontal-alignment: right;
+                        font-weight: 500;
+                        text: root.months[root.month - 1];
+                    }
+                    Button {
+                        variant: "ghost";
+                        height: 24px;
+                        text: root.year;
+                        label: "Choose year, currently " + root.year;
+                        clicked => {
+                            root.year-picker-open = true;
+                            root.year-page-start = root.year - 5;
+                        }
+                    }
+                    Button {
+                        variant: "ghost";
+                        height: 24px;
+                        icon: @image-url("../assets/right.svg");
+                        label: "Next month";
+                        enabled: !root.valid(root.max) || root.month-key(root.year, root.month) < root.month-key(root.max.year, root.max.month);
+                        clicked => { root.step(1); }
+                    }
+                }
+                if root.year-picker-open: HorizontalLayout {
+                    Button {
+                        variant: "ghost";
+                        height: 24px;
+                        icon: @image-url("../assets/left.svg");
+                        label: "Previous years";
+                        enabled: root.year-page-start > 1
+                            && (!root.valid(root.min) || root.year-page-start - 1 >= root.min.year);
+                        clicked => { root.year-page-start -= 12; }
+                    }
+                    Label {
+                        horizontal-stretch: 1;
+                        horizontal-alignment: center;
+                        font-weight: 500;
+                        text: root.year-page-start + "–" + (root.year-page-start + 11);
+                    }
+                    Button {
+                        variant: "ghost";
+                        height: 24px;
+                        icon: @image-url("../assets/right.svg");
+                        label: "Next years";
+                        enabled: !root.valid(root.max) || root.year-page-start + 12 <= root.max.year;
+                        clicked => { root.year-page-start += 12; }
+                    }
+                    Button {
+                        variant: "ghost";
+                        height: 24px;
+                        text: "Month";
+                        label: "Return to month calendar";
+                        clicked => { root.year-picker-open = false; }
+                    }
+                }
+                if root.year-picker-open: VerticalLayout {
+                    spacing: 4px;
+                    for row in 3: HorizontalLayout {
+                        for column in 4: Rectangle {
+                            property <int> option-year: root.year-page-start + row * 4 + column;
+                            property <bool> allowed: option-year > 0
+                                && (!root.valid(root.min) || option-year >= root.min.year)
+                                && (!root.valid(root.max) || option-year <= root.max.year);
+                            width: 52px;
+                            height: 32px;
+                            Button {
+                                width: 100%;
+                                height: 100%;
+                                variant: parent.option-year == root.year ? "default" : "ghost";
+                                text: parent.option-year;
+                                label: "Choose year " + parent.option-year;
+                                enabled: parent.allowed;
+                                clicked => {
+                                    root.year = parent.option-year;
+                                    if root.valid(root.min) && root.year == root.min.year && root.month < root.min.month { root.month = root.min.month; }
+                                    if root.valid(root.max) && root.year == root.max.year && root.month > root.max.month { root.month = root.max.month; }
+                                    root.year-picker-open = false;
+                                }
+                            }
+                        }
+                    }
+                }
+                if !root.year-picker-open: HorizontalLayout {
+                    for name in ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]: Label {
+                        width: 32px;
+                        height: 20px;
+                        text: name;
+                        horizontal-alignment: center;
+                        font-size: Theme.text-xs;
+                        color: Theme.muted-foreground;
+                    }
+                }
+                if !root.year-picker-open: VerticalLayout {
+                    spacing: 6px;
+                    for week in 6: HorizontalLayout {
+                        for weekday in 7: Rectangle {
+                            property <int> day: week * 7 + weekday - root.first-weekday(root.year, root.month) + 1;
+                            property <bool> valid: day >= 1 && day <= root.days-in-month(root.year, root.month);
+                            property <int> stamp: root.stamp(root.year, root.month, day);
+                            property <bool> allowed: valid
+                                && (!root.valid(root.min) || stamp >= root.stamp(root.min.year, root.min.month, root.min.day))
+                                && (!root.valid(root.max) || stamp <= root.stamp(root.max.year, root.max.month, root.max.day));
+                            property <bool> selected: valid && root.value-valid && stamp == root.stamp(root.value.year, root.value.month, root.value.day);
+                            width: 32px;
+                            height: 28px;
+                            if valid: Button {
+                                width: 100%;
+                                height: 100%;
+                                variant: parent.selected ? "default" : "ghost";
+                                text: parent.day;
+                                label: parent.day + " " + root.months[root.month - 1] + " " + root.year;
+                                enabled: parent.allowed;
+                                clicked => {
+                                    root.value = { set: true, year: root.year, month: root.month, day: parent.day };
+                                    root.changed-value();
+                                    popup.close();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

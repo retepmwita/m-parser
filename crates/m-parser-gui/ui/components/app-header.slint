@@ -1,0 +1,51 @@
+// Top bar with the application name, new-statement action, and theme toggle.
+
+import { Theme } from "../theme.slint";
+import { Button, Divider, Label } from "controls.slint";
+import { ResultsState } from "../backend.slint";
+
+export component AppHeader inherits Rectangle {
+    height: 44px;
+    background: Theme.background;
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 28px;
+                height: 28px;
+                border-radius: Theme.radius-lg;
+                background: Theme.primary;
+                Text { text: "M"; color: Theme.primary-foreground; font-size: Theme.text-sm; font-weight: 600; }
+            }
+        }
+        Label {
+            text: "M-Parser";
+            font-weight: 600;
+            horizontal-stretch: 1;
+        }
+
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                spacing:  20px;
+                if ResultsState.has-results: Button {
+                    width: 120px;
+                    variant: "outline";
+                    text: "New statement(s)";
+                    small: false;
+                    clicked => { ResultsState.new-statements(); }
+                }
+                Button {
+                    variant: "ghost";
+                    small: false;
+                    icon: Theme.dark ? @image-url("../assets/sun.svg") : @image-url("../assets/moon.svg");
+                    clicked => { Theme.dark = !Theme.dark; Theme.dark-changed(Theme.dark); }
+                }
+            }
+        }
+    }
+    Divider { y: parent.height - 1px; }
+}

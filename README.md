@@ -117,6 +117,20 @@ It supports CSV, Markdown, HTML, JSON and XLSX output and every filter exposed b
 `TransactionFilter`. See [crates/m-parser-cli/README.md](crates/m-parser-cli/README.md) for the
 full option list and examples.
 
+## Desktop application
+
+The [`m-parser-gui`](crates/m-parser-gui/README.md) crate is a [Slint](https://slint.dev) desktop
+application for opening one or more statements, filtering and sorting the transactions table and
+exporting the result:
+
+```sh
+cargo install m-parser-gui
+m-parser-gui
+```
+
+It also builds to WebAssembly for the browser. See
+[crates/m-parser-gui/README.md](crates/m-parser-gui/README.md) for build instructions.
+
 ## Minimum Supported Rust Version (MSRV)
 
 `m-parser` requires Rust **1.89** or newer (2024 edition).
@@ -138,4 +152,8 @@ RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features
 
 ## License
 
-Licensed under the [MIT License](LICENSE).
+`m-parser` and `m-parser-cli` are licensed under the [MIT License](LICENSE).
+
+`m-parser-gui` is licensed under the
+[GNU General Public License v3.0](crates/m-parser-gui/LICENSE) because it uses Slint under
+GPL-3.0.

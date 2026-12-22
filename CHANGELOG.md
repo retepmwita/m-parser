@@ -5,6 +5,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-22
+
+(`m-parser` `0.4.2` and `m-parser-gui` `0.1.1`.)
+
+### Added
+
+- `m-parser-gui`: export statements in the web build by downloading the generated file in the
+  browser.
+
+### Changed
+
+- `m-parser-gui`: filter statements by completion date only, using Slint's `DatePickerPopup`
+  constrained to the statement's earliest and latest dates. Cleared or out-of-range selections
+  fall back to the earliest date for "From" and the latest date for "To".
+- `m-parser-gui`: license the crate under GPL-3.0-only because it uses Slint under GPL-3.0.
+- `m-parser`: disable default features for `jiff` and `lopdf` and enable `rust_xlsxwriter`'s
+  `wasm` feature so the library and XLSX export build for WebAssembly.
+
+## [0.4.1] - 2026-12-21
+
+(`m-parser` `0.4.1` and `m-parser-gui` `0.1.0`.)
+
+### Added
+
+- `m-parser-gui`: Slint desktop application for reading one or more statements, viewing details,
+  summary and transactions, filtering and sorting the transactions table, and exporting the result
+  as CSV, Markdown, HTML, JSON or XLSX. It also builds for the browser with `wasm-pack`.
+
+### Changed
+
+- `m-parser` enables `lopdf`'s `wasm_js` feature so the library builds for WebAssembly.
+
 ## [0.4.0] - 2026-12-16
 
 (`m-parser` `0.4.0` and `m-parser-cli` `0.4.0`.)
@@ -57,7 +89,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   support.
 - Parallel page decoding and font `/ToUnicode` CMap extraction via `lopdf` and `rayon`.
 
-[Unreleased]: https://github.com/retepmwita/m-parser/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/retepmwita/m-parser/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/retepmwita/m-parser/releases/tag/v0.4.2
+[0.4.1]: https://github.com/retepmwita/m-parser/releases/tag/v0.4.1
 [0.4.0]: https://github.com/retepmwita/m-parser/releases/tag/v0.4.0
 [0.3.1]: https://github.com/retepmwita/m-parser/releases/tag/v0.3.1
 [0.3.0]: https://github.com/retepmwita/m-parser/releases/tag/v0.3.0

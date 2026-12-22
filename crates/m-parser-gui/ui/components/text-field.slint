@@ -1,0 +1,68 @@
+// Single-line text field with optional password masking and reveal toggle.
+
+import { Theme } from "../theme.slint";
+import { Button, Label } from "controls.slint";
+
+export component TextField inherits Rectangle {
+    in-out property <string> text <=> entry.text;
+    in property <string> placeholder;
+    in property <string> label;
+    in property <bool> password: false;
+    in property <bool> enabled: true;
+    callback edited(string);
+    callback accepted();
+    private property <bool> revealed: false;
+
+    height: Theme.control-sm;
+    min-width: 0px;
+    border-radius: Theme.radius;
+    border-width: entry.has-focus ? 2px : 1px;
+    border-color: entry.has-focus ? Theme.ring : Theme.input;
+    opacity: enabled ? 1 : 0.5;
+    animate border-color { duration: Theme.instant; }
+
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: root.password ? 1px : 8px;
+        spacing: 4px;
+        Rectangle {
+            clip: true;
+            horizontal-stretch: 1;
+            if entry.text == "": Label {
+                width: 100%;
+                height: 100%;
+                text: root.placeholder;
+                color: Theme.muted-foreground;
+                font-size: Theme.text-body;
+                overflow: elide;
+                accessible-role: none;
+            }
+            entry := TextInput {
+                width: 100%;
+                height: 100%;
+                color: Theme.foreground;
+                font-size: Theme.text-body;
+                vertical-alignment: center;
+                enabled: root.enabled;
+                input-type: root.password && !root.revealed ? InputType.password : InputType.text;
+                accessible-role: text-input;
+                accessible-label: root.label;
+                accessible-value <=> self.text;
+                accessible-placeholder-text: root.placeholder;
+                edited => { root.edited(self.text); }
+                accepted => { root.accepted(); }
+            }
+        }
+        if root.password: VerticalLayout {
+            alignment: center;
+            Button {
+                variant: "ghost";
+                height: 20px;
+                enabled: root.enabled;
+                icon: root.revealed ? @image-url("../assets/eye-off.svg") : @image-url("../assets/eye.svg");
+                label: root.revealed ? "Hide password" : "Show password";
+                clicked => { root.revealed = !root.revealed; }
+            }
+        }
+    }
+}
