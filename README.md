@@ -14,6 +14,12 @@ JSON or XLSX.
 
 ## Installation
 
+Prebuilt binaries for the command-line tool and desktop application are attached to
+[GitHub Releases](https://github.com/retepmwita/m-parser/releases) for Linux (x86_64), Windows
+(x86_64) and macOS (Apple Silicon and Intel).
+
+Or install from crates.io:
+
 ```sh
 cargo add m-parser
 ```
