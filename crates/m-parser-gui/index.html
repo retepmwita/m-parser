@@ -4,9 +4,22 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>M-Parser</title>
-    <link rel="icon" href="./ui/assets/favicon.ico" sizes="any" />
-    <link rel="icon" href="./ui/assets/app-icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./ui/assets/app-icon-256.png" />
+    <link
+        data-trunk
+        rel="rust"
+        href="Cargo.toml"
+        data-target-name="m_parser_gui"
+        data-compression-algorithm="gzip"
+        data-compression-level="best"
+    />
+    <link data-trunk rel="copy-file" href="ui/assets/favicon.ico" />
+    <link data-trunk rel="copy-file" href="ui/assets/app-icon.svg" />
+    <link data-trunk rel="copy-file" href="ui/assets/app-icon-256.png" />
+
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" href="app-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="app-icon-256.png" />
+
     <style>
       html,
       body {

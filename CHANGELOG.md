@@ -5,6 +5,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [m-parser-gui 0.1.4] - 2026-12-23
+
+### Changed
+
+- `m-parser-gui`: build the web app with `trunk` instead of `wasm-pack`.
+
 ## [m-parser-gui 0.1.3] - 2026-12-22
 
 ### Added

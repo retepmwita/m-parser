@@ -4,9 +4,11 @@
 [![CI](https://github.com/retepmwita/m-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/retepmwita/m-parser/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
-A local desktop application for reading Safaricom M-Pesa PDF statements. It is built with
-[Slint](https://slint.dev) and uses the `m-parser` crate to decrypt and parse statements on this
+A desktop and web application for reading Safaricom M-Pesa PDF statements. It is built with
+[Slint](https://slint.dev) and uses the `m-parser` crate to decrypt and parse statements on your
 device.
+
+**Web version:** <https://retepmwita.github.io/m-parser/>
 
 ## Features
 
@@ -18,6 +20,8 @@ device.
   an Excel workbook.
 
 ## Installation
+
+Install the desktop application from crates.io:
 
 ```sh
 cargo install m-parser-gui
@@ -41,18 +45,31 @@ cargo build -p m-parser-gui --release
 
 ### Web
 
-Install `wasm-pack`, then build the web package from the crate directory:
+The web version is built with [Trunk](https://trunk-rs.github.io/trunk/). Install the
+WebAssembly target and Trunk:
 
 ```sh
-cargo install wasm-pack
-cd crates/m-parser-gui
-wasm-pack build --release --target web
+rustup target add wasm32-unknown-unknown
+cargo install --locked trunk
 ```
 
-Serve the crate directory over HTTP (for example with `python3 -m http.server`) and open
-`index.html` in a browser. `index.html` loads the generated `pkg/m_parser_gui.js` and renders the
-Slint UI in the page's canvas. PDF files are picked with the browser file picker and parsed
-locally in WebAssembly; no file is uploaded. Exported statements are downloaded by the browser.
+Start a local development server from the crate directory:
+
+```sh
+cd crates/m-parser-gui
+trunk serve --open
+```
+
+Or create a release build from the same directory:
+
+```sh
+trunk build --release
+```
+
+The output is written to `crates/m-parser-gui/dist`.
+
+PDF files are picked with the browser file picker and parsed locally in WebAssembly; no file is
+uploaded. Exported statements are downloaded by the browser.
 
 ## License
 

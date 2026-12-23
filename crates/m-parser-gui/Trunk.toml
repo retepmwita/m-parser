@@ -1,0 +1,5 @@
+[build]
+dist = "dist"
+minify = "on_release"
+[serve]
+port = 8080

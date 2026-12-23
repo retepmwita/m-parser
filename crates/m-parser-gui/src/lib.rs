@@ -13,9 +13,6 @@
 //! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 
-#[cfg(target_family = "wasm")]
-use wasm_bindgen::prelude::*;
-
 slint::include_modules!();
 
 mod app;
@@ -36,8 +33,9 @@ pub use app::run;
 ///
 /// Panics if the main window or Slint event loop fails to start.
 #[cfg(target_family = "wasm")]
-#[wasm_bindgen(start)]
+#[wasm_bindgen::prelude::wasm_bindgen(start)]
 pub fn start() {
+    console_error_panic_hook::set_once();
     if let Err(error) = run() {
         panic!("m-parser-gui failed to start: {error}");
     }
