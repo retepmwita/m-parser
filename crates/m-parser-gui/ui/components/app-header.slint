@@ -10,9 +10,9 @@ export component AppHeader inherits Rectangle {
     callback about();
 
     HorizontalLayout {
-        padding-left: 12px;
-        padding-right: 12px;
-        spacing: 10px;
+        padding-left: Theme.compact ? 8px : 12px;
+        padding-right: Theme.compact ? 8px : 12px;
+        spacing: Theme.compact ? 6px : 10px;
         VerticalLayout {
             alignment: center;
             Rectangle {
@@ -27,14 +27,16 @@ export component AppHeader inherits Rectangle {
             text: "M-Parser";
             font-weight: 600;
             horizontal-stretch: 1;
+            min-width: 0px;
+            overflow: elide;
         }
 
         VerticalLayout {
             alignment: center;
             HorizontalLayout {
-                spacing:  20px;
+                spacing: Theme.compact ? 6px : 20px;
                 if ResultsState.has-results: Button {
-                    width: 60px;
+                    width: Theme.compact ? 52px : 60px;
                     text: "New";
                     clicked => { ResultsState.new-statements(); }
                 }

@@ -15,8 +15,8 @@ export component MainWindow inherits Window {
     title: "M-Parser";
     preferred-width: 1280px;
     preferred-height: 720px;
-    min-width: 880px;
-    min-height: 560px;
+    min-width: 320px;
+    min-height: 360px;
     background: Theme.background;
     icon: @image-url("assets/app-icon-256.png");
 
@@ -59,7 +59,16 @@ export component MainWindow inherits Window {
 
     // Keeps std-widgets (scroll bars) in step with the app's appearance.
     private property <bool> dark: Theme.dark;
-    init => { Palette.color-scheme = dark ? ColorScheme.dark : ColorScheme.light; }
+    // Phone-sized windows use a tighter layout. Set from callbacks to avoid binding loops.
+    private property <bool> narrow: self.width < 600px;
+    changed narrow => { Theme.compact = narrow; }
+    private property <bool> low: self.height < 500px;
+    changed low => { Theme.short = low; }
+    init => {
+        Theme.compact = narrow;
+        Theme.short = low;
+        Palette.color-scheme = dark ? ColorScheme.dark : ColorScheme.light;
+    }
     changed dark => { Palette.color-scheme = dark ? ColorScheme.dark : ColorScheme.light; }
 
     VerticalLayout {
@@ -84,10 +93,12 @@ export component MainWindow inherits Window {
             }
         }
         Rectangle {
-            width: 380px;
-            height: dialog-card.preferred-height;
+            width: min(380px, root.width - 24px);
+            height: min(dialog-card.preferred-height, root.height - 16px);
             TouchArea { } // Absorb clicks inside the dialog.
-            dialog-card := Card {
+            Flickable {
+                content-height: dialog-card.preferred-height;
+                dialog-card := Card {
                 width: 100%;
                 pad: Theme.space-5;
                 gap: Theme.space-4;
@@ -124,6 +135,7 @@ export component MainWindow inherits Window {
                 }
                 Label {
                     text: "GPL-3.0 License · Peter Mwita · mparser@astermail.org";
+                    wrap: word-wrap;
                     color: Theme.muted-foreground;
                     font-size: Theme.text-xs;
                 }
@@ -154,6 +166,7 @@ export component MainWindow inherits Window {
                 }
             }
             }
+            }
         }
     }
 
@@ -176,13 +189,15 @@ export component MainWindow inherits Window {
             }
         }
         Rectangle {
-            width: 400px;
-            height: export-card.preferred-height;
+            width: min(400px, root.width - 24px);
+            height: min(export-card.preferred-height, root.height - 16px);
             TouchArea { } // Absorb clicks inside the dialog.
-            export-card := Card {
+            Flickable {
+                content-height: export-card.preferred-height;
+                export-card := Card {
                 width: 100%;
-                pad: Theme.space-5;
-                gap: Theme.space-4;
+                pad: Theme.short ? Theme.space-3 : Theme.space-5;
+                gap: Theme.short ? Theme.space-2 : Theme.space-4;
                 VerticalLayout {
                     padding-left: Theme.space-5;
                     padding-right: Theme.space-5;
@@ -205,7 +220,7 @@ export component MainWindow inherits Window {
                 VerticalLayout {
                     padding-left: Theme.space-5;
                     padding-right: Theme.space-5;
-                    spacing: Theme.space-2;
+                    spacing: Theme.short ? Theme.space-1 : Theme.space-2;
                     for option in [
                         { id: "csv", name: "CSV", detail: "Comma-separated values (.csv)" },
                         { id: "md", name: "Markdown", detail: "Markdown tables (.md)" },
@@ -213,7 +228,7 @@ export component MainWindow inherits Window {
                         { id: "json", name: "JSON", detail: "Structured data (.json)" },
                         { id: "xlsx", name: "Excel Workbook", detail: "Spreadsheet (.xlsx)" },
                     ]: Rectangle {
-                        height: 44px;
+                        height: Theme.short ? 30px : 44px;
                         border-radius: Theme.radius;
                         border-width: root.export-format == option.id ? 2px : 1px;
                         border-color: root.export-format == option.id ? Theme.primary : Theme.border;
@@ -230,7 +245,7 @@ export component MainWindow inherits Window {
                                 alignment: center;
                                 horizontal-stretch: 1;
                                 Label { text: option.name; font-weight: 500; font-size: Theme.text-body; }
-                                Label { text: option.detail; color: Theme.muted-foreground; font-size: Theme.text-xs; }
+                                if !Theme.short: Label { text: option.detail; color: Theme.muted-foreground; font-size: Theme.text-xs; }
                             }
                             if root.export-format == option.id: VerticalLayout {
                                 alignment: center;
@@ -264,6 +279,7 @@ export component MainWindow inherits Window {
                         }
                     }
                 }
+            }
             }
         }
     }

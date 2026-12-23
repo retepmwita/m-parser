@@ -1,6 +1,9 @@
 // Shared colors, spacing, typography, and control sizes for light and dark themes.
 
 export global Theme {
+    in-out property <bool> compact: false;
+    // Short windows, such as 1280x720 at 2x scale.
+    in-out property <bool> short: false;
     in-out property <bool> dark: true;
     in property <bool> reduce-motion: false;
     // Persist the choice in the host.

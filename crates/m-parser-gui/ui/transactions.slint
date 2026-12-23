@@ -85,6 +85,9 @@ export component TransactionsView inherits Rectangle {
     private property <[length]> widths: [110px, 200px, 120px, 96px, 96px, 96px, 96px];
     private property <length> fixed: widths[0] + widths[1] + widths[3] + widths[4] + widths[5] + widths[6];
     private property <int> selected: -1;
+    // Short windows hide the filters until requested, to leave room for rows.
+    private property <bool> filters-open: false;
+    private property <bool> show-filters: !Theme.short || filters-open;
 
     function resize(column: int, delta: length) {
         root.widths[column] = clamp(root.widths[column] + delta, column == 2 ? 120px : 72px, 1200px);
@@ -92,22 +95,25 @@ export component TransactionsView inherits Rectangle {
     function set-filters() { TransactionsData.filters-changed(); }
 
     VerticalLayout {
-        padding: Theme.space-5;
+        padding: Theme.compact || Theme.short ? 8px : Theme.space-5;
         card := Card {
             pad: 0px;
             gap: 0px;
             HorizontalLayout {
-                height: 52px;
-                padding-left: 20px;
-                padding-right: 20px;
-                spacing: 12px;
-                Label { text: "Transactions"; font-size: Theme.text-base; font-weight: 600; horizontal-stretch: 1; }
+                height: Theme.short ? 40px : 52px;
+                padding-left: Theme.compact ? 8px : 20px;
+                padding-right: Theme.compact ? 8px : 20px;
+                spacing: Theme.compact ? 6px : 12px;
+                if !Theme.compact: Label { text: "Transactions"; font-size: Theme.text-base; font-weight: 600; horizontal-stretch: 1; }
+                if Theme.compact: Rectangle { horizontal-stretch: 1; }
                 if TransactionsData.filtering: VerticalLayout {
                     alignment: center;
+                    horizontal-stretch: 0;
                     Button {
                         variant: "destructive";
                         icon: @image-url("assets/trash.svg");
-                        text: "Clear filters";
+                        text: Theme.compact ? "" : "Clear filters";
+                        label: "Clear filters";
                         clicked => {
                             TransactionsData.filters = { };
                             TransactionsData.from.set = false;
@@ -118,22 +124,37 @@ export component TransactionsView inherits Rectangle {
                 }
                 VerticalLayout {
                     alignment: center;
+                    horizontal-stretch: 0;
                     Button {
                         icon: @image-url("assets/export.svg");
                         text: "Export";
                         clicked => { root.export(); }
                     }
                 }
-                VerticalLayout { alignment: center; Badge { text: TransactionsData.count-label; } }
+                if Theme.short: VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 0;
+                    Button {
+                        variant: root.filters-open ? "default" : "outline";
+                        text: "Filters";
+                        label: root.filters-open ? "Hide filters" : "Show filters";
+                        clicked => { root.filters-open = !root.filters-open; }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 0;
+                    Badge { text: TransactionsData.count-label; }
+                }
             }
             Divider { }
             // Predefined filters; scrolls sideways in narrow windows.
-            Flickable {
+            if root.show-filters: Flickable {
                 height: 44px;
                 content-width: max(self.width, chips.preferred-width);
                 chips := HorizontalLayout {
-                    padding-left: 20px;
-                    padding-right: 20px;
+                    padding-left: Theme.compact ? 8px : 20px;
+                    padding-right: Theme.compact ? 8px : 20px;
                     padding-top: 8px;
                     padding-bottom: 8px;
                     spacing: 6px;
@@ -156,15 +177,16 @@ export component TransactionsView inherits Rectangle {
                     }
                 }
             }
-            Divider { }
+            if root.show-filters: Divider { }
             Rectangle {
-                height: 40px;
+                height: Theme.short ? 28px : 40px;
                 background: Theme.muted;
                 accessible-role: text;
                 accessible-label: "Transactions total: paid in " + TransactionsData.total-paid-in + ", paid out " + TransactionsData.total-paid-out;
                 HorizontalLayout {
-                    padding-right: 20px;
-                    spacing: 8px;
+                    padding-left: Theme.compact ? 8px : 0px;
+                    padding-right: Theme.compact ? 8px : 20px;
+                    spacing: Theme.compact ? 6px : 8px;
                     alignment: end;
                     Label { text: "Paid In"; font-size: Theme.text-xs; font-weight: 500; color: Theme.muted-foreground; }
                     Label { text: TransactionsData.total-paid-in; font-family: Theme.mono; font-weight: 600; color: Theme.success; }
@@ -184,7 +206,7 @@ export component TransactionsView inherits Rectangle {
 
                 VerticalLayout {
                     Rectangle {
-                        height: 96px;
+                        height: root.show-filters ? 96px : 32px;
                         clip: true;
                         HorizontalLayout {
                             // Follows the list's horizontal scroll.
@@ -193,38 +215,38 @@ export component TransactionsView inherits Rectangle {
                             HeaderCell {
                                 width: root.widths[0]; title: "Receipt"; key: "receiptNo";
                                 resize(d) => { root.resize(0, d); }
-                                TextField { placeholder: "Filter"; label: "Filter Receipt"; text <=> TransactionsData.filters.receipt; edited(v) => { root.set-filters(); } }
+                                if root.show-filters: TextField { placeholder: "Filter"; label: "Filter Receipt"; text <=> TransactionsData.filters.receipt; edited(v) => { root.set-filters(); } }
                             }
                             HeaderCell {
                                 width: root.widths[1]; title: "Completion time"; key: "completionTime";
                                 resize(d) => { root.resize(1, d); }
-                                DatePicker { value <=> TransactionsData.from; min: TransactionsData.earliest; max: TransactionsData.latest; fallback: TransactionsData.earliest; placeholder: "From"; label: "From completion date"; changed-value => { root.set-filters(); } }
-                                DatePicker { value <=> TransactionsData.to; min: TransactionsData.earliest; max: TransactionsData.latest; fallback: TransactionsData.latest; placeholder: "To"; label: "To completion date"; changed-value => { root.set-filters(); } }
+                                if root.show-filters: DatePicker { value <=> TransactionsData.from; min: TransactionsData.earliest; max: TransactionsData.latest; fallback: TransactionsData.earliest; placeholder: "From"; label: "From completion date"; changed-value => { root.set-filters(); } }
+                                if root.show-filters: DatePicker { value <=> TransactionsData.to; min: TransactionsData.earliest; max: TransactionsData.latest; fallback: TransactionsData.latest; placeholder: "To"; label: "To completion date"; changed-value => { root.set-filters(); } }
                             }
                             HeaderCell {
                                 width: grid.details-width; title: "Details"; key: "details"; sortable: false;
                                 resize(d) => { root.resize(2, d); }
-                                TextField { placeholder: "Filter"; label: "Filter Details"; text <=> TransactionsData.filters.details; edited(v) => { root.set-filters(); } }
+                                if root.show-filters: TextField { placeholder: "Filter"; label: "Filter Details"; text <=> TransactionsData.filters.details; edited(v) => { root.set-filters(); } }
                             }
                             HeaderCell {
                                 width: root.widths[3]; title: "Status"; key: "status";
                                 resize(d) => { root.resize(3, d); }
-                                TextField { placeholder: "Filter"; label: "Filter Status"; text <=> TransactionsData.filters.status; edited(v) => { root.set-filters(); } }
+                                if root.show-filters: TextField { placeholder: "Filter"; label: "Filter Status"; text <=> TransactionsData.filters.status; edited(v) => { root.set-filters(); } }
                             }
                             HeaderCell {
                                 width: root.widths[4]; title: "Paid in"; key: "paidIn"; numeric: true;
                                 resize(d) => { root.resize(4, d); }
-                                TextField { placeholder: ">, <, a..b"; label: "Filter Paid in"; text <=> TransactionsData.filters.paid-in; edited(v) => { root.set-filters(); } }
+                                if root.show-filters: TextField { placeholder: ">, <, a..b"; label: "Filter Paid in"; text <=> TransactionsData.filters.paid-in; edited(v) => { root.set-filters(); } }
                             }
                             HeaderCell {
                                 width: root.widths[5]; title: "Paid out"; key: "paidOut"; numeric: true;
                                 resize(d) => { root.resize(5, d); }
-                                TextField { placeholder: ">, <, a..b"; label: "Filter Paid out"; text <=> TransactionsData.filters.paid-out; edited(v) => { root.set-filters(); } }
+                                if root.show-filters: TextField { placeholder: ">, <, a..b"; label: "Filter Paid out"; text <=> TransactionsData.filters.paid-out; edited(v) => { root.set-filters(); } }
                             }
                             HeaderCell {
                                 width: root.widths[6]; title: "Balance"; key: "balance"; numeric: true;
                                 resize(d) => { root.resize(6, d); }
-                                TextField { placeholder: ">, <, a..b"; label: "Filter Balance"; text <=> TransactionsData.filters.balance; edited(v) => { root.set-filters(); } }
+                                if root.show-filters: TextField { placeholder: ">, <, a..b"; label: "Filter Balance"; text <=> TransactionsData.filters.balance; edited(v) => { root.set-filters(); } }
                             }
                         }
                     }
@@ -245,6 +267,7 @@ export component TransactionsView inherits Rectangle {
                                 accessible-item-index: index;
                                 hover := TouchArea { clicked => { root.selected = index; keys.focus(); } }
                                 HorizontalLayout {
+                                    x: 0px;
                                     width: grid.content-width;
                                     alignment: start;
                                     Cell { width: root.widths[0]; text: row.receipt; mono: true; }

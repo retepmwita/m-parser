@@ -15,12 +15,12 @@ export component LandingScreen inherits Rectangle {
         content-width: self.visible-width;
         content-height: max(self.visible-height, page.preferred-height);
         page := VerticalLayout {
-            padding: Theme.space-6;
+            padding: Theme.compact ? Theme.space-4 : Theme.space-6;
             alignment: center;
             HorizontalLayout {
                 alignment: center;
                 VerticalLayout {
-                    width: min(576px, root.width - 48px);
+                    width: min(576px, root.width - (Theme.compact ? 32px : 48px));
                     spacing: 28px;
                     VerticalLayout {
                         spacing: Theme.space-3;
@@ -71,7 +71,7 @@ export component LandingScreen inherits Rectangle {
                                     spacing: Theme.space-1;
                                     Label { text: "Selected"; font-weight: 500; }
                                     Rectangle { width: 4px; }
-                                    VerticalLayout { alignment: center; Badge { text: LandingState.files-summary; } }
+                                    if !Theme.compact: VerticalLayout { alignment: center; Badge { text: LandingState.files-summary; } }
                                     Rectangle { horizontal-stretch: 1; }
                                     Button {
                                         text: "Clear all";
@@ -176,7 +176,7 @@ export component LandingScreen inherits Rectangle {
                         alignment: center;
                         spacing: Theme.space-2;
                         VerticalLayout { alignment: center; Icon { source: @image-url("assets/shield-check.svg"); width: 14px; colorize: Theme.muted-foreground; } }
-                        Label { text: "Everything is processed locally. No file leaves this device."; font-size: Theme.text-xs; color: Theme.muted-foreground; }
+                        Label { text: "Everything is processed locally. No file leaves this device."; wrap: word-wrap; font-size: Theme.text-xs; color: Theme.muted-foreground; }
                     }
                 }
             }

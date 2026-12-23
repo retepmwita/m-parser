@@ -18,9 +18,9 @@ export component ResultsScreen inherits Rectangle {
             background: Theme.card;
             vertical-stretch: 0;
             VerticalLayout {
-                Rectangle { height: 32px; }
+                Rectangle { height: Theme.short ? 0px : Theme.compact ? 12px : 32px; }
                 if !ResultsState.merged: HorizontalLayout {
-                    padding-left: 20px;
+                    padding-left: Theme.compact ? 8px : 20px;
                     alignment: start;
                     tabs := FocusScope {
                         width: 260px;

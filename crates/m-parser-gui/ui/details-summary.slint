@@ -28,8 +28,8 @@ component SummaryLine inherits HorizontalLayout {
     in property <bool> header;
     in property <bool> strong;
     height: 36px;
-    padding-left: 8px;
-    padding-right: 8px;
+    padding-left: Theme.compact ? 4px : 8px;
+    padding-right: Theme.compact ? 4px : 8px;
     accessible-role: list-item;
     accessible-label: header ? "Transaction type, Paid in, Paid out" : kind + ", paid in " + paid-in + ", paid out " + paid-out;
     Label {
@@ -37,12 +37,14 @@ component SummaryLine inherits HorizontalLayout {
         horizontal-stretch: 1;
         min-width: 0px;
         overflow: elide;
+        font-size: Theme.compact ? Theme.text-xs : Theme.text-sm;
         font-weight: root.strong || root.header ? 600 : 400;
     }
     for amount in [root.paid-in, root.paid-out]: Label {
-        width: 160px;
+        width: Theme.compact ? 80px : 160px;
         text: amount;
         horizontal-alignment: right;
+        font-size: Theme.compact ? Theme.text-xs : Theme.text-sm;
         font-family: root.header ? "" : Theme.mono;
         font-weight: root.strong || root.header ? 600 : 400;
     }
@@ -59,16 +61,27 @@ export component DetailsSummaryView inherits Rectangle {
         content-width: self.visible-width;
         content-height: max(self.visible-height, page.preferred-height);
         page := VerticalLayout {
-            padding: Theme.space-5;
-            spacing: Theme.space-4;
+            padding: Theme.compact ? 12px : Theme.space-5;
+            spacing: Theme.compact ? Theme.space-3 : Theme.space-4;
             alignment: start;
             Card {
+                pad: Theme.compact ? 8px : 12px;
+                gap: Theme.compact ? 8px : 16px;
                 Heading { text: "Account details"; }
                 VerticalLayout {
-                    padding-left: 12px;
-                    padding-right: 12px;
+                    padding-left: Theme.compact ? 8px : 12px;
+                    padding-right: Theme.compact ? 8px : 12px;
                     for row[index] in DetailsData.details: VerticalLayout {
-                        HorizontalLayout {
+                        if Theme.compact: VerticalLayout {
+                            padding-left: 8px;
+                            padding-right: 8px;
+                            padding-top: 4px;
+                            padding-bottom: 4px;
+                            spacing: 0px;
+                            Label { text: row.label; color: Theme.muted-foreground; font-size: Theme.text-xs; }
+                            Value { text: row.value; }
+                        }
+                        if !Theme.compact: HorizontalLayout {
                             height: 36px;
                             padding-left: 8px;
                             Label { width: 192px; text: row.label; color: Theme.muted-foreground; }
@@ -79,10 +92,12 @@ export component DetailsSummaryView inherits Rectangle {
                 }
             }
             Card {
+                pad: Theme.compact ? 8px : 12px;
+                gap: Theme.compact ? 8px : 16px;
                 Heading { text: "Summary"; }
                 VerticalLayout {
-                    padding-left: 12px;
-                    padding-right: 12px;
+                    padding-left: Theme.compact ? 8px : 12px;
+                    padding-right: Theme.compact ? 8px : 12px;
                     accessible-role: table;
                     accessible-label: "Statement summary";
                     SummaryLine { kind: "Transaction type"; paid-in: "Paid in"; paid-out: "Paid out"; header: true; }
