@@ -17,3 +17,10 @@ categories = ["parsing", "finance"]
 [profile.release]
 lto = true
 codegen-units = 1
+strip = true
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = "s"
+strip = false
+panic = "abort"
